@@ -7,6 +7,8 @@
 	name = Patrick Elsen
 	email = pelsen@xfbs.net
   signingkey = "key::sk-ssh-ed25519@openssh.com AAAAGnNrLXNzaC1lZDI1NTE5QG9wZW5zc2guY29tAAAAICwEhpARN+3jTeBp4ax9mL90RJfjFLGKzmcXX3jj06GSAAAABHNzaDo= patrick@Patricks-MacBook-Air.local"
+[init]
+  defaultBranch = main
 [pull]
 	rebase = true
 [commit]
@@ -19,4 +21,4 @@
 	process = git-lfs filter-process
 	required = true
 [include]
-  path = ~/.config/ssh/config.local
+  path = ~/.config/git/config.local

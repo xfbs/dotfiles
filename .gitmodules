@@ -13,9 +13,6 @@
 [submodule "tmux/.tmux/tmux-sensible"]
 	path = tmux/.config/tmux/tmux-sensible
 	url = https://github.com/tmux-plugins/tmux-sensible
-[submodule "alacritty-osx/.config/alacritty/base16-alacritty"]
-	path = alacritty-osx/.config/alacritty/base16-alacritty
-	url = https://github.com/aaron-williamson/base16-alacritty
 [submodule "vim/.vim/pack/default/opt/ctrlp"]
 	path = vim/.config/vim/pack/default/opt/ctrlp
     url = https://github.com/ctrlpvim/ctrlp.vim

@@ -1,33 +1,62 @@
 # Dotfiles
 
-These are my dotfiles. These configurations are what I use on a daily basis. I keep them as basic as possible.
+These are my dotfiles. These configurations are what I use on a daily basis. I
+keep them as basic as possible.
 
-My goal is to keep these as simple as possible.
+Currently, this repo contains dotfiles for the following tools:
+
+- [Alacritty][alacritty] terminal emulator
+- [Zed] editor
+- [git] version-control system
+- [tmux] terminal multiplexer
+- [vim] editor
 
 ## Usage
 
-Clone this repository in your home folder (it won't work if you don't clone it somewhere in your home folder).
+### Dependencies
 
-    $ git clone git@github.com:xfbs/dotfiles ~/Dotfiles
-    $ cd ~/Dotfiles
-    $ git submodule init
-    $ git submodule update
+Depending on which system you use, you need to install a few packages.
 
-### Packages
+    # macOS
+    brew install stow git tmux vim
 
-If you are on macOS, you can simply run
+    # Fedora
+    sudo dnf install stow git tmux vim
 
-    brew bundle
+    # Debian
+    sudo apt install stow git tmux vim
 
-To install all packages. This might be a lot of packages, and not necessarily ones that are useful to you. You can read the *Brewfile* to see what things will be installed after running it.
 
-### Dotfiles
+### Installation
 
-To setup configs, use stow. This creates links your home folder to this repository.
+Clone this repository in your home folder. You can name it whatever you like,
+but it'll only work if it's in your home folder.
 
-    $ stow vim
-    $ stow tmux
+
+    # clone the repo somewhere under $HOME
+    git clone git@github.com:xfbs/dotfiles ~/.dotfiles
+
+    # fetch and setup the submodules
+    cd ~/.dotfiles
+    git submodule update --init
+
+Activate the configs with `stow`:
+
+    stow vim
+    stow tmux
+    stow git
+
+## Notes
+
+- These dotfiles require a recent version of vim (9.1 or newer)
+- The Zed and Alacritty config files need CommitMono and Inter to be installed.
 
 ## License
 
-See [LICENSE.md](LICENSE.md)
+Licensed as [MIT](LICENSE.md).
+
+[Alacritty]: https://alacritty.org/
+[Zed]: https://zed.dev/
+[git]: https://git-scm.com/
+[tmux]: https://github.com/tmux/tmux/wiki
+[vim]: https://www.vim.org/
