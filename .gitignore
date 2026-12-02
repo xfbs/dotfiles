@@ -1,4 +1,4 @@
 .DS_Store
-vim/.vim/.netrwhist
-vim/.vim/view
+vim/.config/vim/.netrwhist
+vim/.config/vim/view
 neovim/.config/nvim/.netrwhist
