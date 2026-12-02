@@ -7,9 +7,6 @@
 [submodule "srcery-vim"]
 	path = vim/.config/vim/pack/default/opt/srcery
 	url = https://github.com/srcery-colors/srcery-vim
-[submodule "swift.vim"]
-	path = vim/.config/vim/pack/default/opt/swift
-	url = https://github.com/keith/swift.vim
 [submodule "vim/.vim/bundle/rust.vim"]
 	path = vim/.config/vim/pack/default/opt/rust
 	url = https://github.com/rust-lang/rust.vim
@@ -28,9 +25,6 @@
 [submodule "vim/.vim/pack/default/opt/better-whitespace"]
 	path = vim/.config/vim/pack/default/opt/better-whitespace
     url = https://github.com/ntpeters/vim-better-whitespace
-[submodule "vim/.vim/pack/default/opt/vala"]
-	path = vim/.config/vim/pack/default/opt/vala
-    url = https://github.com/arrufat/vala.vim
 [submodule "vim/.vim/pack/default/opt/editorconfig"]
 	path = vim/.config/vim/pack/default/opt/editorconfig
     url = https://github.com/sgur/vim-editorconfig
@@ -43,9 +37,3 @@
 [submodule "vim/.vim/pack/default/opt/kotlin-vim"]
 	path = vim/.config/vim/pack/default/opt/kotlin-vim
 	url = https://github.com/udalov/kotlin-vim.git
-[submodule "vim/.vim/pack/default/opt/vim-graphql"]
-	path = vim/.config/vim/pack/default/opt/vim-graphql
-	url = https://github.com/jparise/vim-graphql
-[submodule "vim/.vim/pack/default/opt/vim-jsx-pretty"]
-	path = vim/.config/vim/pack/default/opt/vim-jsx-pretty
-	url = https://github.com/MaxMEllon/vim-jsx-pretty.git
