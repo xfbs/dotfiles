@@ -22,9 +22,6 @@
 [submodule "vim/.vim/pack/default/opt/better-whitespace"]
 	path = vim/.config/vim/pack/default/opt/better-whitespace
     url = https://github.com/ntpeters/vim-better-whitespace
-[submodule "vim/.vim/pack/default/opt/editorconfig"]
-	path = vim/.config/vim/pack/default/opt/editorconfig
-    url = https://github.com/sgur/vim-editorconfig
 [submodule "tmux/.config/tmux/tmux-battery"]
     path = tmux/.config/tmux/tmux-battery
     url = https://github.com/tmux-plugins/tmux-battery

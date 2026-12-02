@@ -1,9 +1,27 @@
-" load plugins
+" my vim configuration.
+"
+" i think everyone goes through different stages with vim. you start by
+" copying someone's extensive config file, over time you want to actually
+" understand it and remove things you don't use or don't know what they do,
+" in the end you are left with a minimal config that does what you need it to
+" do. this is my version of that.
+"
+" most of my defaults are from tpope's vim-sensible, with a few plugins i
+" actually use. plugins are installed into ~/.config/vim/pack/opt, and tracked
+" as git submodules. i don't use a package manager on purpose, i'd rather keep
+" things simple.
+"
+" i also make sure that vim doesn't write things into my home directory but
+" under XDG directories, because i prefer it that way.
+
+" load plugins. some a built-in, some are git submodules.
 packadd ctrlp
 packadd better-whitespace
 packadd editorconfig
+packadd comment
 packadd srcery
 
+" my favorite colorscheme. also used by my tmux and my alacritty config.
 colorscheme srcery
 
 " ctrl-p gitignore
@@ -26,7 +44,7 @@ set scrolloff=3
 " enable syntax highlighting in markdown code blocks.
 let g:markdown_fenced_languages = ['html', 'python', 'bash=sh', 'rust', 'ruby', 'css', 'xml', 'c']
 
-" hide some syntax chars
+" hide some syntax chars, mainly for markdown files.
 set conceallevel=2
 
 " highlight words as you're searching for them.
@@ -37,3 +55,7 @@ set noswapfile
 
 " enable spellcheck
 set spell
+
+" i'd rather keep this in .local than in ~/.viminfo, keeps my home dir tidy.
+call mkdir(expand('~/.local/state/vim'), 'p')
+set viminfofile=~/.local/state/vim/viminfo
