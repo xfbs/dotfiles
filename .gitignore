@@ -1,3 +1,4 @@
 .DS_Store
 vim/.config/vim/.netrwhist
 vim/.config/vim/view
+git/.config/git/config.local
