@@ -1,15 +1,8 @@
 " load plugins
-packadd rust
-"packadd swift
 packadd ctrlp
 packadd better-whitespace
-"packadd vala
 packadd editorconfig
-"packadd meson
-"packadd kotlin-vim
 packadd srcery
-"packadd vim-graphql
-"packadd vim-jsx-pretty
 
 colorscheme srcery
 

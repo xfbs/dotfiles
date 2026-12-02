@@ -7,9 +7,6 @@
 [submodule "srcery-vim"]
 	path = vim/.config/vim/pack/default/opt/srcery
 	url = https://github.com/srcery-colors/srcery-vim
-[submodule "vim/.vim/bundle/rust.vim"]
-	path = vim/.config/vim/pack/default/opt/rust
-	url = https://github.com/rust-lang/rust.vim
 [submodule "tmux/.tmux/tmux-prefix-highlight"]
 	path = tmux/.config/tmux/tmux-prefix-highlight
 	url = https://github.com/tmux-plugins/tmux-prefix-highlight
@@ -28,12 +25,6 @@
 [submodule "vim/.vim/pack/default/opt/editorconfig"]
 	path = vim/.config/vim/pack/default/opt/editorconfig
     url = https://github.com/sgur/vim-editorconfig
-[submodule "vim/.vim/pack/default/opt/meson"]
-	path = vim/.config/vim/pack/default/opt/meson
-    url = https://github.com/matze/vim-meson
 [submodule "tmux/.config/tmux/tmux-battery"]
     path = tmux/.config/tmux/tmux-battery
     url = https://github.com/tmux-plugins/tmux-battery
-[submodule "vim/.vim/pack/default/opt/kotlin-vim"]
-	path = vim/.config/vim/pack/default/opt/kotlin-vim
-	url = https://github.com/udalov/kotlin-vim.git
