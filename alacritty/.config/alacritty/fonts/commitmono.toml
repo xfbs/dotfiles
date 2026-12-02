@@ -9,7 +9,7 @@ style = "Bold"
 
 [font.italic]
 family = "CommitMono"
-style = "Light Italic"
+style = "Italic"
 
 [font.normal]
 family = "CommitMono"

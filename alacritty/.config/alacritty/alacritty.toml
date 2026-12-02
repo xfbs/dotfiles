@@ -20,7 +20,7 @@ duration = 130
 
 # adjust for screen size
 [font]
-size = 11.0
+size = 12.0
 
 [[keyboard.bindings]]
 key = "F11"
