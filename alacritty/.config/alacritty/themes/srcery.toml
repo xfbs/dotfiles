@@ -1,29 +1,29 @@
 # Srcery colorscheme
 
-[colors.bright]
-black = "#918175"
-blue = "#68a8e4"
-cyan = "#2be4d0"
-green = "#98bc37"
-magenta = "#ff5c8f"
-red = "#f75341"
-white = "#fce8c3"
-yellow = "#fed06e"
+[colors.primary]
+background = "#121110"
+foreground = "#fce8c3"
 
 [colors.cursor]
-cursor = "#fbb829"
 text = "CellBackground"
+cursor = "#fed06e"
 
 [colors.normal]
-black = "#1c1b19"
-blue = "#2c78bf"
-cyan = "#0aaeb3"
-green = "#519f50"
-magenta = "#e02c6d"
+black = "#121110"
 red = "#ef2f27"
-white = "#baa67f"
+green = "#519f50"
 yellow = "#fbb829"
+blue = "#2c78bf"
+magenta = "#e02c6d"
+cyan = "#0aaeb3"
+white = "#c5b088"
 
-[colors.primary]
-background = "#1c1b19"
-foreground = "#fce8c3"
+[colors.bright]
+black = "#917e6b"
+red = "#f75341"
+green = "#98bc37"
+yellow = "#fed06e"
+blue = "#68a8e4"
+magenta = "#ff5c8f"
+cyan = "#2be4d0"
+white = "#fce8c3"
