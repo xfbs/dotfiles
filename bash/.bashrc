@@ -36,6 +36,20 @@ else
 fi
 alias grep='grep --color=auto'
 
+# Programmable completion. Fedora loads it via /etc/bashrc; elsewhere, find it
+# (Homebrew, FreeBSD pkg, Debian/Ubuntu).
+if [ -z "$BASH_COMPLETION_VERSINFO" ]; then
+    for f in "${HOMEBREW_PREFIX:-/nonexistent}/etc/profile.d/bash_completion.sh" \
+             /usr/local/share/bash-completion/bash_completion.sh \
+             /usr/share/bash-completion/bash_completion; do
+        if [ -r "$f" ]; then
+            . "$f"
+            break
+        fi
+    done
+    unset f
+fi
+
 # Prompt: user@host:dir$ with user@host in bold green (magenta for root),
 # in the style of Fedora's bash-color-prompt
 if [ "$(tput colors 2>/dev/null || echo 0)" -ge 8 ]; then
