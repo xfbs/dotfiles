@@ -12,6 +12,8 @@ Currently, this repo contains dotfiles for the following tools:
 - [tmux] terminal multiplexer
 - [vim] editor
 
+I use the [brush] shell as my main shell, which is compatible with bash.
+
 ## Usage
 
 ### Dependencies
@@ -19,13 +21,15 @@ Currently, this repo contains dotfiles for the following tools:
 Depending on which system you use, you need to install a few packages.
 
     # macOS
-    brew install stow git tmux vim
+    brew install stow git tmux vim brush
 
     # Fedora
     sudo dnf install stow git tmux vim
+    cargo install brush
 
     # Debian
     sudo apt install stow git tmux vim
+    cargo install brush
 
 
 ### Installation
@@ -63,3 +67,4 @@ Licensed as [MIT](LICENSE.md).
 [git]: https://git-scm.com/
 [tmux]: https://github.com/tmux/tmux/wiki
 [vim]: https://www.vim.org/
+[brush]: https://brush.sh/
