@@ -1,0 +1,41 @@
+# ~/.profile
+#
+# Login environment. Read by sh-compatible login shells, and by bash through
+# ~/.bash_profile. Keep this POSIX sh and limited to environment variables.
+
+# User binaries in ~/.local/bin
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) PATH="$HOME/.local/bin:$PATH" ;;
+esac
+export PATH
+
+# Rust toolchain (rustup)
+if [ -f "$HOME/.cargo/env" ]; then
+    . "$HOME/.cargo/env"
+fi
+
+# Homebrew
+for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
+    if [ -x "$brew" ]; then
+        eval "$("$brew" shellenv)"
+        break
+    fi
+done
+unset brew
+
+# Set vim as the default editor.
+export EDITOR=vim
+export VISUAL=vim
+
+# Man pages are read more easily with a sensible width.
+export MANWIDTH=100
+
+# Don't phone home (applies to Go)
+export DISABLE_TELEMETRY=1
+
+# User less pager
+export PAGER=less
+
+# Show colors, quit if output fits on screen, keep output on screen after quitting.
+export LESS='-R -F -X'

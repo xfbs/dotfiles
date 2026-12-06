@@ -6,6 +6,7 @@ keep them as basic as possible.
 Currently, this repo contains dotfiles for the following tools:
 
 - [Alacritty][alacritty] terminal emulator
+- [bash] shell
 - [Zed] editor
 - [git] version-control system
 - [tmux] terminal multiplexer
@@ -42,6 +43,7 @@ but it'll only work if it's in your home folder.
 
 Activate the configs with `stow`:
 
+    stow bash
     stow vim
     stow tmux
     stow git
@@ -56,6 +58,7 @@ Activate the configs with `stow`:
 Licensed as [MIT](LICENSE.md).
 
 [Alacritty]: https://alacritty.org/
+[bash]: https://www.gnu.org/software/bash/
 [Zed]: https://zed.dev/
 [git]: https://git-scm.com/
 [tmux]: https://github.com/tmux/tmux/wiki
