@@ -59,3 +59,6 @@ if [ -d ~/.bashrc.d ]; then
     done
 fi
 unset rc
+
+# aliases
+alias la="ls -lah"

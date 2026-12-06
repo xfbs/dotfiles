@@ -39,3 +39,8 @@ export PAGER=less
 
 # Show colors, quit if output fits on screen, keep output on screen after quitting.
 export LESS='-R -F -X'
+
+# Machine-specific environment (not tracked in the dotfiles repo)
+if [ -f "$HOME/.profile.local" ]; then
+    . "$HOME/.profile.local"
+fi
