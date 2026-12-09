@@ -60,16 +60,17 @@ other scripts build tools with cargo), and stops at the first failure:
 
 The scripts:
 
-- **android**: Android CLI and SDK, emulator, Android Rust targets
 - **base**: everyday command-line tools (git, tmux, ripgrep, etc)
-- **devel**: compilers, build systems, debuggers, languages, libraries
-- **embedded**: ARM toolchain, embedded Rust targets, probe-rs
-- **gtk**: GTK 4 and libadwaita, Xvfb and mutter for headless UI tests
-- **lean**: elan, the Lean toolchain manager
-- **nix**: Nix, through the Determinate Systems installer
-- **ollama**: ollama, for running language models locally
-- **rust**: rustup, Rust targets, cargo tools, sccache, mold
 - **writing**: mdbook, typst, zola
+- **devel**: compilers, build systems, debuggers, languages, libraries
+- **nix**: Nix, through the Determinate Systems installer
+- **gtk**: GTK 4 and libadwaita, Xvfb and mutter for headless UI tests
+- **rust**: rustup, Rust targets, cargo tools, sccache, mold
+- **embedded**: ARM toolchain, embedded Rust targets, probe-rs
+- **android**: Android CLI and SDK, emulator, Android Rust targets
+- **claude**: Claude Code, from the latest release channel
+- **lean**: elan, the Lean toolchain manager
+- **ollama**: ollama, for running language models locally
 
 Each script can also run on its own, as `bash setup/NAME.sh`.
 
@@ -157,13 +158,26 @@ either. These files live in the home folder, since bash doesn't read XDG paths.
   Untracked per-machine additions go in `~/.bashrc.d/`.
 - `.bash_profile`: loads both, for login shells.
 
+## Workflow
+
+I tend to work on macOS or on Linux. I usually work on a laptop (either a
+macbook or a thinkpad), and I have a few stationary Linux machines that I can
+log into remotely for long-running work, things that need a bit more horsepower
+for compilation, or things that only run on Linux. I use [Tailscale] to connect
+to them.
+
+I always work inside tmux. Per project, I have one window in tmux, which I
+label with the project name. Every window is a split view, one side being vim
+and the other side being a shell, or sometimes an AI assistant, depending on
+what I'm doing.
+
 ## Notes
 
 - These dotfiles require a recent version of vim (9.1 or newer)
 - The Zed and Alacritty config files need [CommitMono] and Inter to be installed.
 - The scripts are safe to re-run. Installed packages are skipped. Rust tools,
-  rustup, elan, Nix and the Android SDK get updated on every run. ollama is
-  only installed once; `setup/ollama.sh` prints how to update it.
+  rustup, elan, Nix, Claude Code and the Android SDK get updated on every run.
+  ollama is only installed once; `setup/ollama.sh` prints how to update it.
 - After stowing the Bash config, open a new login shell. The profile is only
   read at startup. Similarly, after installing some of the tools, you may need
   to open a new shell so the configuration files are re-read.
