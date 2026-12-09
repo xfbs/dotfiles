@@ -15,6 +15,15 @@ if [ -f "$HOME/.cargo/env" ]; then
     . "$HOME/.cargo/env"
 fi
 
+# Lean toolchain (elan)
+if [ -d "$HOME/.elan/bin" ]; then
+    case ":$PATH:" in
+        *":$HOME/.elan/bin:"*) ;;
+        *) PATH="$HOME/.elan/bin:$PATH" ;;
+    esac
+    export PATH
+fi
+
 # Homebrew
 for brew in /opt/homebrew/bin/brew /usr/local/bin/brew /home/linuxbrew/.linuxbrew/bin/brew; do
     if [ -x "$brew" ]; then
