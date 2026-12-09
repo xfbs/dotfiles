@@ -26,7 +26,7 @@ hint() { printf '\033[1;34m==>\033[0m \033[1;36mhint:\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 
 # unsupported MESSAGE: this script can't run on this platform. An error when
-# run on its own; under `setup.sh all` (SETUP_ALL=1), a warning and a skip.
+# run on its own, a warning and a skip under `setup.sh all` (SETUP_ALL=1).
 unsupported() {
     if [ -n "${SETUP_ALL:-}" ]; then
         warn "skipping: $*"
@@ -106,7 +106,7 @@ apt_update() {
     fi
 }
 
-# Upgrade all system packages; setup.sh --update runs this once, first.
+# Upgrade all system packages. setup.sh --update runs this once, first.
 system_upgrade() {
     log "upgrading system packages"
     case "$OS" in
@@ -164,7 +164,7 @@ package_install() {
             ""|*=*) die "package spec must start with a package name: '$spec'" ;;
         esac
 
-        # Walk the overrides; the one for this platform wins.
+        # Walk the overrides. The one for this platform wins.
         value=$name
         rest=${spec#"$name"}
         while [ -n "$rest" ]; do

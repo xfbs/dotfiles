@@ -4,7 +4,7 @@
 # On Linux, from ollama's own install script: distribution packages lag far
 # behind, and new models often need a recent ollama. The script installs into
 # /usr/local, creates an `ollama` system user, and sets up and starts a systemd
-# service. With an AMD GPU it also downloads the ROCm bundle; with an NVIDIA
+# service. With an AMD GPU it also downloads the ROCm bundle, and with an NVIDIA
 # GPU it adds NVIDIA's repository and installs CUDA drivers.
 #
 # It only runs when ollama isn't installed, under --update too: updating

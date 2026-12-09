@@ -4,7 +4,7 @@
 # Needs Rust: run setup.sh rust first.
 #
 # Using a debug probe without root on Linux needs probe-rs's udev rules in
-# /etc/udev/rules.d; see the probe-rs documentation. Not done here.
+# /etc/udev/rules.d, see the probe-rs documentation. Not done here.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -19,7 +19,7 @@ if ! have rustup; then
 fi
 
 packages=(
-    # ARM bare-metal C toolchain; newlib is its C library
+    # ARM bare-metal C toolchain, with newlib as its C library
     arm-none-eabi-gcc-cs,debian=gcc-arm-none-eabi,freebsd=arm-none-eabi-gcc,brew=arm-none-eabi-gcc
     arm-none-eabi-binutils-cs,debian=binutils-arm-none-eabi,freebsd=arm-none-eabi-binutils,brew=arm-none-eabi-binutils
     arm-none-eabi-newlib,debian=libnewlib-arm-none-eabi,freebsd=-,brew=-
@@ -27,7 +27,7 @@ packages=(
     # flashing and debugging
     dfu-util
     openocd
-    picotool,fedora=-  # not packaged for Fedora; probe-rs or elf2uf2-rs flash RP boards
+    picotool,fedora=-  # not packaged for Fedora, use probe-rs or elf2uf2-rs
     tio  # serial console: tio /dev/ttyACM0
 
     # build dependencies

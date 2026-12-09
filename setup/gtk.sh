@@ -21,7 +21,7 @@ packages=(
     gtksourceview5-devel,debian=libgtksourceview-5-dev,freebsd=gtksourceview5,brew=gtksourceview5
     libadwaita-devel,debian=libadwaita-1-dev,freebsd=libadwaita,brew=libadwaita
 
-    # headless UI testing; macOS draws natively, without X11 or Wayland
+    # headless UI testing. macOS draws natively, without X11 or Wayland
     dbus-daemon,debian=dbus,freebsd=dbus,brew=-  # GTK expects a session bus
     mutter,freebsd=-,brew=-
     xorg-x11-server-Xvfb,debian=xvfb,freebsd=xorg-vfbserver,brew=-

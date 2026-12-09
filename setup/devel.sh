@@ -32,7 +32,7 @@ packages=(
     lldb,freebsd=-,brew=-  # in FreeBSD base and Xcode
     lsof,brew=-  # macOS ships it
     ltrace,freebsd=-,brew=-
-    perf,debian=linux-perf,freebsd=-,brew=-  # Linux only; FreeBSD has dtrace/pmcstat
+    perf,debian=linux-perf,freebsd=-,brew=-  # Linux only, FreeBSD has dtrace/pmcstat
     rr,freebsd=-,brew=-  # needs x86-64 performance counters to run
     strace,freebsd=-,brew=-  # FreeBSD has truss in base
     tokei

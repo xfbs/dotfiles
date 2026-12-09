@@ -50,7 +50,7 @@ packages=(
 
 package_install "${packages[@]}"
 
-# Debian installs fd as `fdfind` (an older package took the name); link it
+# Debian installs fd as `fdfind` (an older package took the name). Link it
 # as `fd` in ~/.local/bin, which ~/.profile puts on PATH.
 # Checks the file too: ~/.local/bin may not be on PATH yet (e.g. as root, or
 # before .profile is stowed), and then `have fd` misses an existing link.

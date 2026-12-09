@@ -195,7 +195,7 @@ to run `stow` on them in order to link them.
 - The Zed and Alacritty config files need [CommitMono] and Inter to be installed.
 - The scripts are safe to re-run. Installed packages are skipped. Rust tools,
   rustup, elan, Nix, Claude Code and the Android SDK get updated on every run.
-  ollama is only installed once; `setup/ollama.sh` prints how to update it.
+  ollama is only installed once. `setup/ollama.sh` prints how to update it.
 - After stowing the Bash config, open a new login shell. The profile is only
   read at startup. Similarly, after installing some of the tools, you may need
   to open a new shell so the configuration files are re-read.
