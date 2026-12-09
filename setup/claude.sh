@@ -1,21 +1,17 @@
 #!/usr/bin/env bash
-# Claude Code, on its `latest` channel: every release as soon as it ships.
-#
-# On macOS from the Homebrew cask, on Fedora and Debian from Anthropic's signed
-# package repositories. These don't update themselves, so this script upgrades
-# Claude Code on every run. On Debian, the signing key is checked against the
-# fingerprint from the Claude Code docs (key_fpr) before apt trusts it; dnf
-# fetches the key itself on first install.
+# Setup Claude Code on the latest channel.
 
 . "$(dirname "$0")/lib.sh"
 
-[ "$OS" != freebsd ] || unsupported "Claude Code has no builds for FreeBSD"
+[ "$OS" != freebsd ] || unsupported "claude-code has no builds for FreeBSD"
 
 key_url=https://downloads.claude.ai/keys/claude-code.asc
 key_fpr=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
 
-# write_root_file PATH CONTENT: write a system file, unless it already has
-# exactly this content. Returns 1 when nothing changed.
+# write_root_file path content
+#
+# Write a system file, unless it already has exactly this content. Returns 1
+# when nothing changed.
 write_root_file() {
     if [ -f "$1" ] && [ "$(cat "$1")" = "$2" ]; then
         return 1
@@ -28,13 +24,64 @@ write_root_file() {
     fi
 }
 
+# Check if claude-code is installed
+installed() {
+    case "$OS" in
+        macos) brew list --cask claude-code@latest ;;
+        fedora) rpm -q claude-code ;;
+        debian) dpkg -s claude-code ;;
+    esac >/dev/null 2>&1
+}
+
+# Removes the package and the repository with it.
+if removing; then
+    case "$OS" in
+        macos)
+            if installed; then
+                log "removing claude-code"
+                run brew uninstall --cask claude-code@latest
+            fi
+            ;;
+        fedora)
+            if installed; then
+                log "removing claude-code"
+                as_root dnf remove -y claude-code
+            fi
+            if [ -f /etc/yum.repos.d/claude-code.repo ]; then
+                as_root rm -f /etc/yum.repos.d/claude-code.repo
+            fi
+            ;;
+        debian)
+            if installed; then
+                log "removing claude-code"
+                as_root apt-get remove -y claude-code
+            fi
+            for file in /etc/apt/sources.list.d/claude-code.list /etc/apt/keyrings/claude-code.asc; do
+                if [ -f "$file" ]; then
+                    as_root rm -f "$file"
+                fi
+            done
+            ;;
+    esac
+    exit 0
+fi
+
+# On Linux, the system upgrade already updated it from the repository.
+if updating; then
+    if [ "$OS" = macos ] && installed; then
+        log "upgrading claude-code"
+        run brew upgrade --cask claude-code@latest
+    fi
+    exit 0
+fi
+
 case "$OS" in
     macos)
-        if brew list --cask claude-code@latest >/dev/null 2>&1; then
-            log "upgrading Claude Code"
+        if installed; then
+            log "upgrading claude-code"
             run brew upgrade --cask claude-code@latest
         else
-            log "installing Claude Code"
+            log "installing claude-code"
             run brew install --cask claude-code@latest
         fi
         ;;
@@ -47,8 +94,8 @@ enabled=1
 gpgcheck=1
 gpgkey=$key_url" || true
 
-        if rpm -q claude-code >/dev/null 2>&1; then
-            log "upgrading Claude Code"
+        if installed; then
+            log "upgrading claude-code"
             as_root dnf upgrade -y claude-code
         else
             package_install claude-code
@@ -63,7 +110,7 @@ gpgkey=$key_url" || true
         # documented fingerprint.
         keyring=/etc/apt/keyrings/claude-code.asc
         if [ ! -f "$keyring" ]; then
-            log "adding the Claude Code signing key"
+            log "adding the claude-code signing key"
             if [ -n "${SETUP_DRY_RUN:-}" ]; then
                 run curl -fsSL "$key_url" -o "$keyring"
             else
@@ -72,7 +119,7 @@ gpgkey=$key_url" || true
                 fprs=$(gpg --show-keys --with-colons "$tmp" | awk -F: '$1 == "fpr" { print $10 }' || true)
                 if [ "$fprs" != "$key_fpr" ]; then
                     rm -f "$tmp"
-                    die "the downloaded Claude Code key has fingerprint '$fprs', expected $key_fpr"
+                    die "the downloaded claude-code key has fingerprint '$fprs', expected $key_fpr"
                 fi
                 as_root install -d -m 0755 /etc/apt/keyrings
                 as_root install -m 0644 "$tmp" "$keyring"

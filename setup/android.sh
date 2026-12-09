@@ -3,7 +3,7 @@
 
 . "$(dirname "$0")/lib.sh"
 
-# setup android path, depending on the os and architecture.
+# Set up Android path, depending on the operating system and architecture.
 case "$OS/$(uname -m)" in
     fedora/x86_64|debian/x86_64)
         export ANDROID_HOME="$HOME/.local/share/android/sdk"
@@ -17,11 +17,39 @@ case "$OS/$(uname -m)" in
         ;;
 esac
 
+android="$ANDROID_HOME/cmdline-tools/latest/bin/android"
+dotfiles="$(dirname "$0")/.."
+
+# On macOS, Android Studio shares the SDK, so it stays.
+if removing; then
+    cargo_install cargo-ndk
+    if [ "$OS" = macos ]; then
+        warn "not removing $ANDROID_HOME: Android Studio uses it too"
+    elif [ -d "$HOME/.local/share/android" ]; then
+        log "removing $HOME/.local/share/android"
+        run rm -rf "$HOME/.local/share/android"
+    fi
+    if [ -L "$HOME/.androidrc" ]; then
+        log "unstowing android (~/.androidrc)"
+        run stow -D -d "$dotfiles" -t "$HOME" android
+    fi
+    exit 0
+fi
+
+if updating; then
+    [ -x "$android" ] || exit 0
+    cargo_install cargo-ndk
+    log "updating Android CLI and SDK packages"
+    run "$android" update
+    run "$android" sdk update
+    exit 0
+fi
+
 # Pick up rustup even if ~/.cargo/bin isn't on PATH yet.
 if [ -f "$HOME/.cargo/env" ]; then
     . "$HOME/.cargo/env"
 fi
-have rustup || die "rustup is not installed. run setup/rust.sh first"
+have rustup || die "rustup is not installed: run setup.sh rust first"
 
 # A JDK, for Gradle and the Java-based SDK tools (avdmanager, lint). On macOS,
 # Android Studio brings its own.
@@ -46,20 +74,15 @@ done
 
 cargo_install cargo-ndk
 
-# Google's `android` CLI replaces sdkmanager (which now just runs it) and has
-# no separate license step. It records usage metrics unless called with
-# --no-metrics, which ~/.androidrc from the android stow package adds to every
-# call: this script's, your own, and Gradle's. So stow it before the first
-# call; if ~/.androidrc exists as a regular file, stow refuses and this stops.
-# Don't run `android init`.
-log "stowing android (~/.androidrc)"
-run stow -d "$(dirname "$0")/.." -t "$HOME" android
+# Make sure the android cli doesn't phone home. Needs to be done before the
+# first Android CLI call.
+log "stowing android to disable metrics"
+run stow -d "$dotfiles" -t "$HOME" android
 
 # Bootstrap: with Google's standalone `android` binary, install the SDK's own
 # copy in cmdline-tools/latest, which keeps itself up to date from then on.
 # (Not via Google's install.sh: it edits shell profiles and runs the CLI
 # once without --no-metrics.)
-android="$ANDROID_HOME/cmdline-tools/latest/bin/android"
 if [ ! -x "$android" ]; then
     case "$OS/$(uname -m)" in
         macos/arm64) platform=darwin_arm64 ;;
@@ -68,6 +91,7 @@ if [ ! -x "$android" ]; then
     esac
 
     log "installing Android command-line tools"
+    have curl || package_install curl
     run mkdir -p "$ANDROID_HOME"
     tmp=$(mktemp -d)
     run curl -fsSL -o "$tmp/android" "https://dl.google.com/android/cli/latest/$platform/android"
@@ -84,8 +108,7 @@ run "$android" sdk install \
     platform-tools \
     emulator
 
-# `sdk install` leaves installed packages as they are: update them too, and
-# the CLI itself. Versioned packages (ndk/VERSION) stay at their version.
 log "updating Android CLI and SDK packages"
 run "$android" update
+# `sdk install` leaves installed packages as they are: update them too
 run "$android" sdk update

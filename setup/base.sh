@@ -2,7 +2,7 @@
 # Base packages: everyday command-line tools.
 #
 # One package per entry, overrides for platforms where it differs, see
-# package_install in lib.sh. cargo: entries need setup/rust.sh to have run.
+# package_install in lib.sh. cargo: entries need `setup.sh rust` to have run.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -55,7 +55,11 @@ package_install "${packages[@]}"
 # Checks the file too: ~/.local/bin may not be on PATH yet (e.g. as root, or
 # before .profile is stowed), and then `have fd` misses an existing link.
 fd_link="$HOME/.local/bin/fd"
-if [ "$OS" = debian ] && ! have fd && have fdfind \
+if removing && [ "$OS" = debian ] && [ -L "$fd_link" ]; then
+    log "removing the fd link"
+    run rm "$fd_link"
+fi
+if installing && [ "$OS" = debian ] && ! have fd && have fdfind \
     && [ ! -e "$fd_link" ] && [ ! -L "$fd_link" ]; then
     log "linking fdfind as fd"
     run mkdir -p "$HOME/.local/bin"
@@ -63,6 +67,6 @@ if [ "$OS" = debian ] && ! have fd && have fdfind \
 fi
 unset fd_link
 
-if [ "$OS" = debian ]; then
+if installing && [ "$OS" = debian ]; then
     warn "tailscale is not packaged for Debian and was not installed."
 fi

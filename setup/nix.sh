@@ -8,7 +8,23 @@
 
 [ "$OS" != freebsd ] || unsupported "Nix is not supported on FreeBSD"
 
+installed=
 if [ -e /nix/receipt.json ] || [ -d /nix/store ]; then
+    installed=1
+fi
+
+# The uninstaller asks before it removes anything: the whole store goes.
+if removing; then
+    if [ -x /nix/nix-installer ]; then
+        log "removing Nix"
+        as_root /nix/nix-installer uninstall
+    elif [ -n "$installed" ]; then
+        warn "Nix is installed, but not by the Determinate installer: not removing it"
+    fi
+    exit 0
+fi
+
+if [ -n "$installed" ]; then
     # Absolute path: sudo's PATH may not include /usr/local/bin.
     if have determinate-nixd; then
         log "updating Determinate Nix"
@@ -16,8 +32,9 @@ if [ -e /nix/receipt.json ] || [ -d /nix/store ]; then
     else
         log "Nix is installed, but not by the Determinate installer: not updating it"
     fi
-else
+elif installing; then
     log "installing Determinate Nix"
+    have curl || package_install curl
     if [ -n "${SETUP_DRY_RUN:-}" ]; then
         run sh -s -- install --no-confirm "< https://install.determinate.systems/nix"
     else

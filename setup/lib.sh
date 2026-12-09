@@ -8,6 +8,15 @@
 # arrays, no mapfile, and guard empty array expansions under `set -u`.
 #
 # Set SETUP_DRY_RUN=1 to print commands instead of running them.
+#
+# Modes, set by setup.sh --update and --remove:
+#
+#   SETUP_UPDATE=1  update what is installed, never install anything new.
+#   SETUP_REMOVE=1  remove what the scripts installed outside the system
+#                   package manager. System packages stay.
+#
+# package_install and cargo_install follow the mode on their own. Scripts
+# with their own installers check `updating` and `removing` at the top.
 
 set -euo pipefail
 
@@ -26,6 +35,10 @@ unsupported() {
     die "$*"
 }
 have() { command -v "$1" >/dev/null 2>&1; }
+
+updating() { [ -n "${SETUP_UPDATE:-}" ]; }
+removing() { [ -n "${SETUP_REMOVE:-}" ]; }
+installing() { ! updating && ! removing; }
 
 # Run a command, or just print it in dry-run mode.
 run() {
@@ -93,6 +106,27 @@ apt_update() {
     fi
 }
 
+# Upgrade all system packages; setup.sh --update runs this once, first.
+system_upgrade() {
+    log "upgrading system packages"
+    case "$OS" in
+        fedora)
+            as_root dnf upgrade -y
+            ;;
+        debian)
+            apt_update
+            as_root env DEBIAN_FRONTEND=noninteractive apt-get full-upgrade -q -y
+            ;;
+        freebsd)
+            as_root env ASSUME_ALWAYS_YES=yes pkg upgrade -y
+            ;;
+        macos)
+            have brew || die "Homebrew is not installed"
+            run brew upgrade
+            ;;
+    esac
+}
+
 # package_install SPEC...
 #
 # Install packages with the platform's package manager. Each SPEC is one
@@ -111,6 +145,9 @@ apt_update() {
 #
 # All packages go to the package manager in a single call, so one wrong name
 # fails the whole call, naming the package. Crates are installed afterwards.
+#
+# When updating or removing, system packages are left alone (system_upgrade
+# updates them) and only the crates are handled, see cargo_install.
 #
 # (Not named `pkg`: that is FreeBSD's package manager, which this calls.)
 package_install() {
@@ -151,7 +188,7 @@ package_install() {
         esac
     done
 
-    if [ "${#packages[@]}" -gt 0 ]; then
+    if [ "${#packages[@]}" -gt 0 ] && installing; then
         log "installing packages: ${packages[*]}"
         case "$OS" in
             fedora)
@@ -167,7 +204,7 @@ package_install() {
                 as_root env ASSUME_ALWAYS_YES=yes pkg install -y "${packages[@]}"
                 ;;
             macos)
-                have brew || die "Homebrew is not installed; run setup/brew.sh first"
+                have brew || die "Homebrew is not installed: see https://brew.sh"
                 run brew install "${packages[@]}"
                 ;;
         esac
@@ -195,7 +232,7 @@ setup_summary() {
         list="${list:+$list, }$name"
     done
     warn "skipped $list because cargo is not available."
-    hint "run setup/rust.sh first"
+    hint "run setup.sh rust first"
 }
 trap setup_summary EXIT
 
@@ -209,21 +246,42 @@ have_cargo() {
     have cargo
 }
 
+# cargo_installed CRATE: true if CRATE was installed with `cargo install`.
+cargo_installed() {
+    have_cargo || return 1
+    # awk reads all of its input: `grep -q` could stop early and fail the
+    # pipeline under pipefail.
+    cargo install --list | awk -v crate="$1" '$1 == crate { found = 1 } END { exit !found }'
+}
+
 # cargo_install CRATE...
 #
 # Build and install crates from source. One crate per call: given several,
 # cargo only upgrades the first outdated one per run. Without cargo, this
 # skips them instead of failing, and they are reported at exit: run
-# setup/rust.sh, then this script again.
+# setup.sh rust, then this script again.
+#
+# When updating, only crates that are installed get rebuilt (cargo skips
+# those that are up to date). When removing, installed crates are uninstalled.
 cargo_install() {
     if ! have_cargo; then
-        skip_cargo "$@"
+        installing && skip_cargo "$@"
         return 0
     fi
 
     local crate
     for crate in "$@"; do
-        log "installing $crate"
-        run cargo install --locked "$crate"
+        if installing; then
+            log "installing $crate"
+            run cargo install --locked "$crate"
+        elif ! cargo_installed "$crate"; then
+            continue
+        elif updating; then
+            log "updating $crate"
+            run cargo install --locked "$crate"
+        else
+            log "removing $crate"
+            run cargo uninstall "$crate"
+        fi
     done
 }

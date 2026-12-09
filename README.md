@@ -52,11 +52,17 @@ other scripts build tools with cargo), and stops at the first failure:
     # only some of them
     bash setup.sh base devel rust
 
-    # everything this platform supports; others are skipped with a warning
+    # everything this platform supports
     bash setup.sh all
 
     # print what would run, without changing anything (or -n)
     bash setup.sh --dry-run all
+
+    # upgrade system packages and update what's installed, install nothing new
+    bash setup.sh --update all
+
+    # remove what the scripts installed outside the system package manager
+    bash setup.sh --remove lean android
 
 The scripts:
 
@@ -170,6 +176,16 @@ I always work inside tmux. Per project, I have one window in tmux, which I
 label with the project name. Every window is a split view, one side being vim
 and the other side being a shell, or sometimes an AI assistant, depending on
 what I'm doing.
+
+## Updating
+
+The `update.sh` script allows you to update the dotfiles. It will update the
+repository (pulling in new changes) and update tools you have installed.
+
+    bash update.sh
+
+NB: If there are new dotfiles added to existing configs, you may still need
+to run `stow` on them in order to link them.
 
 ## Notes
 

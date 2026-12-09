@@ -60,6 +60,6 @@ packages=(
 
 package_install "${packages[@]}"
 
-if [ "$OS" = debian ]; then
+if installing && [ "$OS" = debian ]; then
     warn "gh, pnpm and zig are not packaged for Debian and were not installed."
 fi
