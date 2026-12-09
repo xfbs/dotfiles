@@ -15,7 +15,7 @@ have sccache || package_install sccache
 export RUSTC_WRAPPER=sccache
 
 # mold linker.
-have mold || package_install mold brew=-
+have mold || package_install mold,brew=-
 
 # pick up an existing rustup install even if PATH isn't set up yet.
 if [ -f "$HOME/.cargo/env" ]; then

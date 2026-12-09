@@ -81,20 +81,26 @@ apt_update() {
     fi
 }
 
-# package_install NAME... [fedora=X] [debian=Y] [freebsd=W] [brew=Z]
+# package_install SPEC...
 #
-# Install packages with the platform's package manager. Plain arguments are
-# the default names. An override for the current platform replaces *all*
-# default names of this call, so give packages with differing names their own
-# call. Overrides can list several packages separated by commas; "-" skips
-# the call on that platform.
+# Install packages with the platform's package manager. Each SPEC is one
+# package: its default name, optionally followed by comma-separated overrides
+# for platforms where it differs:
+#
+#     NAME[,fedora=X][,debian=X][,freebsd=X][,brew=X]
+#
+# An override value is either another package name, "-" to skip the package
+# on that platform, or "cargo:CRATE" to build it with `cargo install` there.
+# Commas and "=" never occur in package names, so a SPEC needs no quoting.
+#
+#     package_install git htop ripgrep
+#     package_install sqlite3,fedora=sqlite,brew=-
+#     package_install typst,fedora=cargo:typst-cli,debian=cargo:typst-cli
+#
+# All packages go to the package manager in a single call, so one wrong name
+# fails the whole call, naming the package. Crates are installed afterwards.
 #
 # (Not named `pkg`: that is FreeBSD's package manager, which this calls.)
-#
-#     package_install tmux vim git
-#     package_install openssl-devel debian=libssl-dev freebsd=- brew=openssl
-#     package_install valgrind brew=-
-#     package_install gtk4-devel debian=libgtk-4-dev freebsd=gtk4 brew=gtk4
 package_install() {
     local key
     case "$OS" in
@@ -102,46 +108,77 @@ package_install() {
         *) key=$OS ;;
     esac
 
-    local names=() override="" arg
-    for arg in "$@"; do
-        case "$arg" in
-            fedora=*|debian=*|freebsd=*|brew=*)
-                if [ "${arg%%=*}" = "$key" ]; then
-                    override=${arg#*=}
-                fi
-                ;;
-            *)
-                names+=("$arg")
-                ;;
+    local packages=() crates=() spec name value rest field
+    for spec in "$@"; do
+        name=${spec%%,*}
+        case "$name" in
+            ""|*=*) die "package spec must start with a package name: '$spec'" ;;
+        esac
+
+        # Walk the overrides; the one for this platform wins.
+        value=$name
+        rest=${spec#"$name"}
+        while [ -n "$rest" ]; do
+            rest=${rest#,}
+            field=${rest%%,*}
+            rest=${rest#"$field"}
+            case "$field" in
+                fedora=?*|debian=?*|freebsd=?*|brew=?*)
+                    [ "${field%%=*}" = "$key" ] && value=${field#*=}
+                    ;;
+                *)
+                    die "bad override '$field' in package spec '$spec'"
+                    ;;
+            esac
+        done
+
+        case "$value" in
+            -) ;;
+            cargo:?*) crates+=("${value#cargo:}") ;;
+            *) packages+=("$value") ;;
         esac
     done
 
-    if [ -n "$override" ]; then
-        [ "$override" = "-" ] && return 0
-        local IFS=,
-        # shellcheck disable=SC2206
-        names=($override)
-        unset IFS
+    if [ "${#packages[@]}" -gt 0 ]; then
+        log "installing packages: ${packages[*]}"
+        case "$OS" in
+            fedora)
+                as_root dnf install -y "${packages[@]}"
+                ;;
+            debian)
+                apt_update
+                as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+                ;;
+            freebsd)
+                # ASSUME_ALWAYS_YES: on a fresh system, pkg bootstraps itself
+                # on first use and would otherwise stop to ask.
+                as_root env ASSUME_ALWAYS_YES=yes pkg install -y "${packages[@]}"
+                ;;
+            macos)
+                have brew || die "Homebrew is not installed; run setup/brew.sh first"
+                run brew install "${packages[@]}"
+                ;;
+        esac
     fi
 
-    [ "${#names[@]}" -gt 0 ] || return 0
+    if [ "${#crates[@]}" -gt 0 ]; then
+        cargo_install "${crates[@]}"
+    fi
+}
 
-    case "$OS" in
-        fedora)
-            as_root dnf install -y "${names[@]}"
-            ;;
-        debian)
-            apt_update
-            as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${names[@]}"
-            ;;
-        freebsd)
-            # ASSUME_ALWAYS_YES: on a fresh system, pkg bootstraps itself
-            # on first use and would otherwise stop to ask.
-            as_root env ASSUME_ALWAYS_YES=yes pkg install -y "${names[@]}"
-            ;;
-        macos)
-            have brew || die "Homebrew is not installed; run setup/brew.sh first"
-            run brew install "${names[@]}"
-            ;;
-    esac
+# cargo_install CRATE...
+#
+# Build and install crates from source. One crate per call: given several,
+# cargo only upgrades the first outdated one per run.
+cargo_install() {
+    if ! have cargo && [ -f "$HOME/.cargo/env" ]; then
+        . "$HOME/.cargo/env"
+    fi
+    have cargo || [ -n "${SETUP_DRY_RUN:-}" ] || die "cargo is not installed; run setup/rust.sh first"
+
+    local crate
+    for crate in "$@"; do
+        log "installing $crate"
+        run cargo install --locked "$crate"
+    done
 }
