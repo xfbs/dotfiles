@@ -13,7 +13,7 @@ case "$OS/$(uname -m)" in
         export ANDROID_HOME="$HOME/Library/Android/sdk"
         ;;
     *)
-        die "the Android SDK is not available for $OS on $(uname -m)"
+        unsupported "the Android SDK is not available for $OS on $(uname -m)"
         ;;
 esac
 

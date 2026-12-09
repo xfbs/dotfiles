@@ -7,7 +7,7 @@
 
 . "$(dirname "$0")/lib.sh"
 
-[ "$OS" != freebsd ] || die "Lean has no builds for FreeBSD"
+[ "$OS" != freebsd ] || unsupported "Lean has no builds for FreeBSD"
 
 # Pick up elan even if ~/.elan/bin isn't on PATH yet.
 if [ -f "$HOME/.elan/env" ]; then

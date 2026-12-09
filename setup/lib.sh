@@ -15,6 +15,16 @@ log() { printf '\033[1;34m==>\033[0m %s\n' "$*" >&2; }
 warn() { printf '\033[1;34m==>\033[0m \033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
 hint() { printf '\033[1;34m==>\033[0m \033[1;36mhint:\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
+
+# unsupported MESSAGE: this script can't run on this platform. An error when
+# run on its own; under `setup.sh all` (SETUP_ALL=1), a warning and a skip.
+unsupported() {
+    if [ -n "${SETUP_ALL:-}" ]; then
+        warn "skipping: $*"
+        exit 0
+    fi
+    die "$*"
+}
 have() { command -v "$1" >/dev/null 2>&1; }
 
 # Run a command, or just print it in dry-run mode.
