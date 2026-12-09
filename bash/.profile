@@ -34,6 +34,7 @@ if [ -d "$HOME/.local/share/android/sdk" ]; then
     # user XDG-paths (preferred on Linux)
     export ANDROID_HOME="$HOME/.local/share/android/sdk"
     export ANDROID_USER_HOME="$HOME/.local/share/android/user"
+    export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
 elif [ -d "$HOME/Library/Android/sdk" ]; then
     export ANDROID_HOME="$HOME/Library/Android/sdk"
 fi
