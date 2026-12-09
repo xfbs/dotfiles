@@ -12,6 +12,8 @@
 set -euo pipefail
 
 log() { printf '\033[1;34m==>\033[0m %s\n' "$*" >&2; }
+warn() { printf '\033[1;34m==>\033[0m \033[1;33mwarning:\033[0m %s\n' "$*" >&2; }
+hint() { printf '\033[1;34m==>\033[0m \033[1;36mhint:\033[0m %s\n' "$*" >&2; }
 die() { printf '\033[1;31merror:\033[0m %s\n' "$*" >&2; exit 1; }
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -76,7 +78,7 @@ fi
 # Run `apt-get update` at most once per setup run (child scripts inherit it).
 apt_update() {
     if [ -z "${SETUP_APT_UPDATED:-}" ]; then
-        as_root apt-get update
+        as_root apt-get update -qq
         export SETUP_APT_UPDATED=1
     fi
 }
@@ -147,7 +149,7 @@ package_install() {
                 ;;
             debian)
                 apt_update
-                as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${packages[@]}"
+                as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${packages[@]}"
                 ;;
             freebsd)
                 # ASSUME_ALWAYS_YES: on a fresh system, pkg bootstraps itself
@@ -166,15 +168,48 @@ package_install() {
     fi
 }
 
-# cargo_install CRATE...
+# Packages skipped because cargo is missing, reported once when the script
+# exits (see setup_summary). Scripts sourcing this shouldn't set their own
+# EXIT trap, or this report is lost.
+SKIPPED_CARGO=()
+
+# skip_cargo NAME...: note packages that need cargo but couldn't be built.
+skip_cargo() {
+    SKIPPED_CARGO+=("$@")
+}
+
+setup_summary() {
+    [ "${#SKIPPED_CARGO[@]}" -gt 0 ] || return 0
+    local list="" name
+    for name in "${SKIPPED_CARGO[@]}"; do
+        list="${list:+$list, }$name"
+    done
+    warn "skipped $list because cargo is not available."
+    hint "run setup/rust.sh first"
+}
+trap setup_summary EXIT
+
+# have_cargo
 #
-# Build and install crates from source. One crate per call: given several,
-# cargo only upgrades the first outdated one per run.
-cargo_install() {
+# True if cargo is usable, loading ~/.cargo/env if it isn't on PATH yet.
+have_cargo() {
     if ! have cargo && [ -f "$HOME/.cargo/env" ]; then
         . "$HOME/.cargo/env"
     fi
-    have cargo || [ -n "${SETUP_DRY_RUN:-}" ] || die "cargo is not installed; run setup/rust.sh first"
+    have cargo
+}
+
+# cargo_install CRATE...
+#
+# Build and install crates from source. One crate per call: given several,
+# cargo only upgrades the first outdated one per run. Without cargo, this
+# skips them instead of failing, and they are reported at exit: run
+# setup/rust.sh, then this script again.
+cargo_install() {
+    if ! have_cargo; then
+        skip_cargo "$@"
+        return 0
+    fi
 
     local crate
     for crate in "$@"; do

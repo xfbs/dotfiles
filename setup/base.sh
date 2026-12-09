@@ -18,6 +18,7 @@ packages=(
     gnupg,fedora=gnupg2
 
     # terminal
+    fd-find,brew=fd  # Debian names the command fdfind, see below
     htop
     pv
     ripgrep
@@ -25,6 +26,7 @@ packages=(
     vim
 
     # scripting
+    jq
     python3
     ruby
     sqlite3,fedora=sqlite,brew=-
@@ -44,11 +46,6 @@ packages=(
     xz,debian=xz-utils,freebsd=-
     zstd,freebsd=-
     brotli
-
-    # writing
-    mdbook,debian=cargo:mdbook
-    typst,fedora=cargo:typst-cli,debian=cargo:typst-cli
-    zola,fedora=-,debian=-  # built from its repository below
 )
 
 package_install "${packages[@]}"
@@ -63,13 +60,15 @@ if [ "$OS" = debian ] && ! have tailscale; then
     fi
 fi
 
-# zola isn't packaged for Fedora or Debian, and the `zola` crate on crates.io
-# is a placeholder, so build it from the project's repository instead.
-if { [ "$OS" = fedora ] || [ "$OS" = debian ]; } && ! have zola; then
-    if [ -f "$HOME/.cargo/env" ]; then
-        . "$HOME/.cargo/env"
-    fi
-    have cargo || [ -n "${SETUP_DRY_RUN:-}" ] || die "cargo is not installed; run setup/rust.sh first"
-    log "installing zola"
-    run cargo install --locked --git https://github.com/getzola/zola
+# Debian installs fd as `fdfind` (an older package took the name); link it
+# as `fd` in ~/.local/bin, which ~/.profile puts on PATH.
+# Checks the file too: ~/.local/bin may not be on PATH yet (e.g. as root, or
+# before .profile is stowed), and then `have fd` misses an existing link.
+fd_link="$HOME/.local/bin/fd"
+if [ "$OS" = debian ] && ! have fd && have fdfind \
+    && [ ! -e "$fd_link" ] && [ ! -L "$fd_link" ]; then
+    log "linking fdfind as fd"
+    run mkdir -p "$HOME/.local/bin"
+    run ln -s "$(command -v fdfind)" "$fd_link"
 fi
+unset fd_link
