@@ -12,7 +12,7 @@
 
 # Every script, in the order they run: rust first, because other scripts
 # build tools with cargo, and android and embedded need Rust.
-order=(rust base devel nix lean writing gtk embedded android ollama)
+order=(rust base devel nix lean writing gtk embedded android ollama claude)
 
 usage() {
     printf 'usage: bash setup.sh [-n|--dry-run] all | SCRIPT...\n' >&2
