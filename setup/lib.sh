@@ -24,19 +24,27 @@ run() {
     fi
 }
 
-# Run a command as root (no sudo needed if we already are root).
+# Run a command as root: directly if we already are root, else via sudo or
+# doas (FreeBSD has neither in its base system).
 as_root() {
     if [ "$(id -u)" -eq 0 ]; then
         run "$@"
-    else
+    elif have sudo; then
         run sudo "$@"
+    elif have doas; then
+        run doas "$@"
+    else
+        die "need root: install sudo or doas, or run as root"
     fi
 }
 
-# Detect the platform: OS is one of macos, fedora, debian.
+# Detect the platform: OS is one of macos, freebsd, fedora, debian.
 case "$(uname -s)" in
     Darwin)
         OS=macos
+        ;;
+    FreeBSD)
+        OS=freebsd
         ;;
     Linux)
         [ -r /etc/os-release ] || die "cannot detect Linux distribution"
@@ -73,7 +81,7 @@ apt_update() {
     fi
 }
 
-# pkg NAME... [fedora=X] [debian=Y] [brew=Z]
+# package_install NAME... [fedora=X] [debian=Y] [freebsd=W] [brew=Z]
 #
 # Install packages with the platform's package manager. Plain arguments are
 # the default names. An override for the current platform replaces *all*
@@ -81,11 +89,13 @@ apt_update() {
 # call. Overrides can list several packages separated by commas; "-" skips
 # the call on that platform.
 #
-#     pkg tmux vim git
-#     pkg openssl-devel debian=libssl-dev brew=openssl
-#     pkg valgrind brew=-
-#     pkg gtk4-devel debian=libgtk-4-dev brew=gtk4
-pkg() {
+# (Not named `pkg`: that is FreeBSD's package manager, which this calls.)
+#
+#     package_install tmux vim git
+#     package_install openssl-devel debian=libssl-dev freebsd=- brew=openssl
+#     package_install valgrind brew=-
+#     package_install gtk4-devel debian=libgtk-4-dev freebsd=gtk4 brew=gtk4
+package_install() {
     local key
     case "$OS" in
         macos) key=brew ;;
@@ -95,7 +105,7 @@ pkg() {
     local names=() override="" arg
     for arg in "$@"; do
         case "$arg" in
-            fedora=*|debian=*|brew=*)
+            fedora=*|debian=*|freebsd=*|brew=*)
                 if [ "${arg%%=*}" = "$key" ]; then
                     override=${arg#*=}
                 fi
@@ -123,6 +133,11 @@ pkg() {
         debian)
             apt_update
             as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y "${names[@]}"
+            ;;
+        freebsd)
+            # ASSUME_ALWAYS_YES: on a fresh system, pkg bootstraps itself
+            # on first use and would otherwise stop to ask.
+            as_root env ASSUME_ALWAYS_YES=yes pkg install -y "${names[@]}"
             ;;
         macos)
             have brew || die "Homebrew is not installed; run setup/brew.sh first"

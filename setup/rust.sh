@@ -7,15 +7,15 @@
 if [ "$OS" = macos ]; then
     xcode-select -p >/dev/null 2>&1 || die "install the Xcode Command Line Tools first: xcode-select --install"
 else
-    have gcc || pkg gcc
+    have cc || package_install gcc
 fi
 
 # compiler cache.
-have sccache || pkg sccache
+have sccache || package_install sccache
 export RUSTC_WRAPPER=sccache
 
 # mold linker.
-have mold || pkg mold
+have mold || package_install mold brew=-
 
 # pick up an existing rustup install even if PATH isn't set up yet.
 if [ -f "$HOME/.cargo/env" ]; then
@@ -25,7 +25,7 @@ fi
 # install rustup if it doesn't exist.
 if ! have rustup; then
     log "installing curl"
-    have curl || pkg curl
+    have curl || package_install curl
 
     log "installing rustup"
     if [ -n "${SETUP_DRY_RUN:-}" ]; then
@@ -37,7 +37,7 @@ if ! have rustup; then
     fi
 else
     log "updating rustup"
-    rustup update
+    run rustup update
 fi
 
 # needed by cargo-llvm-cov
