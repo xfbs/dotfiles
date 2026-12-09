@@ -40,7 +40,7 @@ else
     rustup update
 fi
 
-# common components to install
+# needed by cargo-llvm-cov
 run rustup component add llvm-tools-preview
 
 targets=(
@@ -74,7 +74,7 @@ for target in "${targets[@]}"; do
 done
 
 tools=(
-    brush
+    #cargo-mutants
     cargo-bloat
     cargo-deb
     cargo-deny
@@ -83,13 +83,13 @@ tools=(
     cargo-generate-rpm
     cargo-hack
     cargo-insta
+    cargo-leptos
     cargo-llvm-cov
     cargo-msrv
-    cargo-mutants
     cargo-nextest
     cargo-semver-checks
     cargo-zigbuild
-    mdbook
+    flamegraph
     taplo-cli
     trunk
 )
