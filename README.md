@@ -199,8 +199,6 @@ to run `stow` on them in order to link them.
 - After stowing the Bash config, open a new login shell. The profile is only
   read at startup. Similarly, after installing some of the tools, you may need
   to open a new shell so the configuration files are re-read.
-- Machine-specific environment goes in `~/.profile.local`, which `~/.profile`
-  loads and which isn't tracked here.
 - Some tools aren't available for every operating system or architecture
   (Debian, FreeBSD, aarch64). The scripts skip them there with a warning.
 
@@ -220,3 +218,4 @@ Licensed as [MIT](LICENSE.md).
 [android]: https://developer.android.com/cli
 [srcery]: https://srcery.sh/
 [CommitMono]: https://commitmono.com/
+[Tailscale]: https://tailscale.com/
