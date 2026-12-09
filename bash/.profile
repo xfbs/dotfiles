@@ -61,6 +61,11 @@ if command -v sccache >/dev/null 2>&1; then
     export RUSTC_WRAPPER=sccache
 fi
 
+# Go: keep GOPATH out of the home folder.
+export GOPATH="$HOME/.local/share/go"
+export GOMODCACHE="$HOME/.cache/go/mod"
+export GOBIN="$HOME/.local/bin"
+
 # Set vim as the default editor.
 export EDITOR=vim
 export VISUAL=vim
