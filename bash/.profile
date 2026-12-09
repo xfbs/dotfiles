@@ -29,6 +29,25 @@ if [ -d "$HOME/.elan/bin" ]; then
     export PATH
 fi
 
+# Android SDK
+if [ -d "$HOME/.local/share/android/sdk" ]; then
+    # user XDG-paths (preferred on Linux)
+    export ANDROID_HOME="$HOME/.local/share/android/sdk"
+    export ANDROID_USER_HOME="$HOME/.local/share/android/user"
+elif [ -d "$HOME/Library/Android/sdk" ]; then
+    export ANDROID_HOME="$HOME/Library/Android/sdk"
+fi
+if [ -n "${ANDROID_HOME:-}" ]; then
+    for dir in "$ANDROID_HOME/emulator" "$ANDROID_HOME/platform-tools" "$ANDROID_HOME/cmdline-tools/latest/bin"; do
+        case ":$PATH:" in
+            *":$dir:"*) ;;
+            *) PATH="$dir:$PATH" ;;
+        esac
+    done
+    unset dir
+    export PATH
+fi
+
 # User binaries in ~/.local/bin
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
