@@ -17,16 +17,14 @@ package_install "${packages[@]}"
 # is a placeholder, so build it from the project's repository instead.
 zola_git=https://github.com/getzola/zola
 if [ "$OS" = fedora ] || [ "$OS" = debian ]; then
-    if installing; then
-        if have zola; then
-            :
-        elif have_cargo; then
+    if installing && ! have zola; then
+        if have_cargo; then
             log "installing zola"
             run cargo install --locked --git "$zola_git"
         else
             skip_cargo zola
         fi
-    elif cargo_installed zola; then
+    elif ! installing && cargo_installed zola; then
         if updating; then
             # cargo rebuilds it only if the repository has new commits.
             log "updating zola"

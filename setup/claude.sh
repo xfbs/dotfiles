@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Setup Claude Code on the latest channel.
+# Claude Code, on the latest release channel.
 
 . "$(dirname "$0")/lib.sh"
 
@@ -8,7 +8,7 @@
 key_url=https://downloads.claude.ai/keys/claude-code.asc
 key_fpr=31DDDE24DDFAB679F42D7BD2BAA929FF1A7ECACE
 
-# write_root_file path content
+# write_root_file PATH CONTENT
 #
 # Write a system file, unless it already has exactly this content. Returns 1
 # when nothing changed.
@@ -24,7 +24,7 @@ write_root_file() {
     fi
 }
 
-# Check if claude-code is installed
+# Check if claude-code is installed.
 installed() {
     case "$OS" in
         macos) brew list --cask claude-code@latest ;;

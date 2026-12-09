@@ -8,8 +8,7 @@ if [ -f "$HOME/.cargo/env" ]; then
     . "$HOME/.cargo/env"
 fi
 
-# If we are removing, use rustup to do so, and exit. This will remove
-# ~/.rustup and ~/.cargo.
+# Removing rustup also removes ~/.rustup and ~/.cargo, with every cargo tool.
 if removing; then
     if have rustup; then
         log "removing rustup, Rust toolchains and cargo tools"
@@ -32,14 +31,14 @@ else
     have cc || package_install gcc
 fi
 
-# Compiler cache. Install and setup the env now. Long-term, the env is
-# configured in ~/.profile, but adding it here may speed up installation.
+# Compiler cache. ~/.profile sets RUSTC_WRAPPER for later shells. Set it now
+# to speed up the builds below.
 have sccache || package_install sccache
 if have sccache; then
     export RUSTC_WRAPPER=sccache
 fi
 
-# mold linker.
+# mold linker
 have mold || package_install mold,brew=-
 
 # Install rustup if it doesn't exist.
@@ -55,7 +54,6 @@ if ! have rustup; then
         . "$HOME/.cargo/env"
     fi
 else
-    # Update rustup, if it exists already.
     log "updating rustup"
     run rustup update
 fi

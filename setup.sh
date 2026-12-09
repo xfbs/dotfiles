@@ -4,7 +4,7 @@
 #     bash setup.sh base embedded rust    # runs rust, base, embedded
 #     bash setup.sh all                   # everything this platform supports
 #     bash setup.sh --dry-run all         # only print what would run (or -n)
-#     bash setup.sh --update all          # upgrade the system and what's installed
+#     bash setup.sh --update all          # upgrade what's installed
 #     bash setup.sh --remove lean nix     # remove what these scripts installed
 #
 # Stops at the first script that fails. Under `all`, scripts that don't
@@ -17,9 +17,10 @@
 
 . "$(dirname "$0")/setup/lib.sh"
 
-# Every script, in the order they run: rust first, because other scripts
+# Every script, in the order they run: brew first, because on macOS the
+# others install packages with it. Then rust, because other scripts
 # build tools with cargo, and android and embedded need Rust.
-order=(rust base devel nix lean writing gtk embedded android ollama claude)
+order=(brew rust base devel nix lean writing gtk embedded android ollama claude)
 
 usage() {
     printf 'usage: bash setup.sh [-n|--dry-run] [--update|--remove] all | SCRIPT...\n' >&2

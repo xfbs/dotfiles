@@ -121,7 +121,7 @@ system_upgrade() {
             as_root env ASSUME_ALWAYS_YES=yes pkg upgrade -y
             ;;
         macos)
-            have brew || die "Homebrew is not installed"
+            have brew || die "Homebrew is not installed: run setup.sh brew first"
             run brew upgrade
             ;;
     esac
@@ -204,7 +204,7 @@ package_install() {
                 as_root env ASSUME_ALWAYS_YES=yes pkg install -y "${packages[@]}"
                 ;;
             macos)
-                have brew || die "Homebrew is not installed: see https://brew.sh"
+                have brew || die "Homebrew is not installed: run setup.sh brew first"
                 run brew install "${packages[@]}"
                 ;;
         esac

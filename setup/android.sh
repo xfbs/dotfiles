@@ -20,9 +20,9 @@ esac
 android="$ANDROID_HOME/cmdline-tools/latest/bin/android"
 dotfiles="$(dirname "$0")/.."
 
-# On macOS, Android Studio shares the SDK, so it stays.
 if removing; then
     cargo_install cargo-ndk
+    # On macOS, Android Studio shares the SDK, so it stays.
     if [ "$OS" = macos ]; then
         warn "not removing $ANDROID_HOME: Android Studio uses it too"
     elif [ -d "$HOME/.local/share/android" ]; then
@@ -80,7 +80,7 @@ log "stowing android to disable metrics"
 run stow -d "$dotfiles" -t "$HOME" android
 
 # Bootstrap: with Google's standalone `android` binary, install the SDK's own
-# copy in cmdline-tools/latest, which keeps itself up to date from then on.
+# copy in cmdline-tools/latest.
 # (Not via Google's install.sh: it edits shell profiles and runs the CLI
 # once without --no-metrics.)
 if [ ! -x "$android" ]; then

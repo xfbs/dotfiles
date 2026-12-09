@@ -7,8 +7,8 @@
 # service. With an AMD GPU it also downloads the ROCm bundle; with an NVIDIA
 # GPU it adds NVIDIA's repository and installs CUDA drivers.
 #
-# It only runs when ollama isn't installed: updating means downloading
-# everything again, so do that by hand (see the hint below), --update too.
+# It only runs when ollama isn't installed, under --update too: updating
+# downloads everything again, so do that by hand (see the hint below).
 #
 # --remove undoes the install script on Linux, models in /usr/share/ollama
 # included. Elsewhere ollama is a system package, which stays.

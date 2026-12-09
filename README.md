@@ -46,8 +46,9 @@ On FreeBSD, install bash first, since the scripts need it:
 
     pkg install bash
 
-`setup.sh` runs the scripts you name, in the right order (Rust first, since
-other scripts build tools with cargo), and stops at the first failure:
+`setup.sh` runs the scripts you name, in the right order (Homebrew first, then
+Rust, since other scripts build tools with cargo), and stops at the first
+failure:
 
     # only some of them
     bash setup.sh base devel rust
@@ -66,6 +67,7 @@ other scripts build tools with cargo), and stops at the first failure:
 
 The scripts:
 
+- **brew**: Homebrew, on macOS
 - **base**: everyday command-line tools (git, tmux, ripgrep, etc)
 - **writing**: mdbook, typst, zola
 - **devel**: compilers, build systems, debuggers, languages, libraries

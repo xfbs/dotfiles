@@ -42,4 +42,6 @@ else
     run elan self update
 fi
 
-log "installed $(elan --version)"
+if have elan; then
+    log "installed $(elan --version)"
+fi
