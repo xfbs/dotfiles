@@ -19,6 +19,9 @@ Currently, this repo contains dotfiles for the following tools:
 
 I use the [brush] shell as my main shell, which is compatible with bash.
 
+Several of the configs assume the [srcery] colorscheme. I have configured that
+in Alacritty, vim and tmux.
+
 ## Cloning
 
 Clone this repository in your home folder. You can name it whatever you like,
@@ -86,10 +89,78 @@ The tool installation scripts don't stow these configs. The one exception is
 the Android setup script, which stows the `android` config before it first runs
 the Android CLI, so the CLI never records usage metrics.
 
+Most configs are set up to use XDG paths, meaning that configuration files land
+in `~/.config`. This keeps my home directory relatively neat, without having a
+hundred stray files lying around.
+
+### Alacritty
+
+The terminal emulator I mainly use. It's configured with the [srcery]
+colorscheme and the [CommitMono] font. I keep font configs and theme configs in
+separate config files under `.config/alacritty/fonts` and
+`.config/alacritty/themes`, so that I can easily switch between them. I also
+configured a visual bell rather than an audible one.
+
+### tmux
+
+Uses sensible tmux defaults, with Vim-style key bindings, the [srcery] theme,
+and a couple of popups. Plugins are loaded as git submodules. The prefix is
+Ctrl-B, unless tmux is in a nested session, then it becomes Ctrl-A. I
+explicitly disable mouse support, because it breaks the way I scroll in Vim.
+tmux uses the brush shell if that is installed, otherwise your login shell.
+
+For the keybindings, think of the H, J, K, L keys as arrows (H left, L right, J
+down, K up).
+
+- `prefix h/j/k/l`: jumps between panes
+- `prefix H/J/K/L`: resizes the current pane
+- `prefix C-h/C-l`: switches windows
+- `prefix </>`: moves the current window
+- `prefix |/-`: horizontal/vertical split
+
+Two floating panes I configured:
+
+- `prefix u`: shows htop
+- `prefix S`: shows a floating terminal
+
+### vim
+
+A minimal config: mostly the defaults from tpope's [vim-sensible], plus a few
+plugins. Plugins are git submodules rather than managed by a plugin manager.
+Everything lives under XDG paths (`~/.config/vim`, with viminfo in
+`~/.local/state/vim`), which needs vim 9.1 or newer.
+
+- [srcery] colorscheme, the same as in tmux and Alacritty
+- ctrlp: fuzzy file finder (`C-p`), respecting `.gitignore`
+- better-whitespace: highlights trailing whitespace
+- editorconfig and comment: built into vim (`gcc` toggles a comment)
+- two-space indentation with spaces, spell checking on, no swap files
+
+### git
+
+Signs every commit with an SSH key (a FIDO security key) and rebases on pull.
+The default branch is `main`, and git-lfs is set up. The name, email and
+signing key are mine, so change them if you use this config.
+
+- `~/.config/git/config.local`: untracked per-machine overrides
+- `~/.config/git/ignore`: global ignores (macOS `.DS_Store`, Claude's local
+  settings)
+
+### bash
+
+I mostly use [brush], which is compatible with bash, so this config works for
+either. These files live in the home folder, since bash doesn't read XDG paths.
+
+- `.profile`: environment variables and `PATH`, in plain POSIX sh. Untracked
+  per-machine settings go in `~/.profile.local`.
+- `.bashrc`: interactive settings: history, completion, colors, prompt.
+  Untracked per-machine additions go in `~/.bashrc.d/`.
+- `.bash_profile`: loads both, for login shells.
+
 ## Notes
 
 - These dotfiles require a recent version of vim (9.1 or newer)
-- The Zed and Alacritty config files need CommitMono and Inter to be installed.
+- The Zed and Alacritty config files need [CommitMono] and Inter to be installed.
 - The scripts are safe to re-run. Installed packages are skipped. Rust tools,
   rustup, elan, Nix and the Android SDK get updated on every run. ollama is
   only installed once; `setup/ollama.sh` prints how to update it.
@@ -113,4 +184,7 @@ Licensed as [MIT](LICENSE.md).
 [tmux]: https://github.com/tmux/tmux/wiki
 [vim]: https://www.vim.org/
 [brush]: https://brush.sh/
+[vim-sensible]: https://github.com/tpope/vim-sensible
 [android]: https://developer.android.com/cli
+[srcery]: https://srcery.sh/
+[CommitMono]: https://commitmono.com/
