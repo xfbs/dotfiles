@@ -27,3 +27,5 @@ else
     log "updating elan"
     run elan self update
 fi
+
+log "installed $(elan --version)"
