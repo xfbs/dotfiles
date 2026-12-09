@@ -35,7 +35,7 @@ packages=(
     curl,brew=-
     magic-wormhole.rs,fedora=cargo:magic-wormhole-cli,debian=cargo:magic-wormhole-cli,freebsd=cargo:magic-wormhole-cli
     openssh,fedora=openssh-clients,debian=openssh-client,freebsd=-
-    tailscale,debian=-
+    tailscale,debian=-  # not packaged for Debian
 
     # utilities
     stow
@@ -50,16 +50,6 @@ packages=(
 
 package_install "${packages[@]}"
 
-# Tailscale's install script sets up their apt repository and key.
-if [ "$OS" = debian ] && ! have tailscale; then
-    log "installing tailscale"
-    if [ -n "${SETUP_DRY_RUN:-}" ]; then
-        run sh "< https://tailscale.com/install.sh"
-    else
-        curl -fsSL https://tailscale.com/install.sh | sh
-    fi
-fi
-
 # Debian installs fd as `fdfind` (an older package took the name); link it
 # as `fd` in ~/.local/bin, which ~/.profile puts on PATH.
 # Checks the file too: ~/.local/bin may not be on PATH yet (e.g. as root, or
@@ -72,3 +62,7 @@ if [ "$OS" = debian ] && ! have fd && have fdfind \
     run ln -s "$(command -v fdfind)" "$fd_link"
 fi
 unset fd_link
+
+if [ "$OS" = debian ]; then
+    warn "tailscale is not packaged for Debian and was not installed."
+fi

@@ -53,10 +53,6 @@ targets=(
     aarch64-unknown-linux-musl
     aarch64-unknown-linux-gnu
 
-    # embedded
-    thumbv6m-none-eabi
-    thumbv8m.main-none-eabihf
-
     # apple
     aarch64-apple-darwin
 

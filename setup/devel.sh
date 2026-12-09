@@ -16,12 +16,13 @@ packages=(
     # languages
     #deno,fedora=cargo:deno,debian=cargo:deno  # long build: V8 bindings
     golang,debian=golang-go,freebsd=go,brew=go
-    pnpm
-    zig
+    pnpm,debian=-  # not packaged for Debian
+    zig,debian=-  # not packaged for Debian
 
     # build systems
     cmake
     just
+    meson
     ninja-build,freebsd=ninja,brew=ninja
     pkgconf-pkg-config,debian=pkgconf,freebsd=pkgconf,brew=pkgconf
 
@@ -47,7 +48,7 @@ packages=(
     tree-sitter-cli,debian=cargo:tree-sitter-cli,freebsd=cargo:tree-sitter-cli
 
     # forges
-    gh,debian=-  # Debian: from GitHub's apt repository, below
+    gh,debian=-  # not packaged for Debian
     glab
 
     # libraries
@@ -59,22 +60,6 @@ packages=(
 
 package_install "${packages[@]}"
 
-# gh isn't in Debian's own repositories: add GitHub's, then install it.
-if [ "$OS" = debian ] && ! have gh; then
-    log "adding GitHub CLI apt repository"
-    keyring=/etc/apt/keyrings/githubcli-archive-keyring.gpg
-    tmp=$(mktemp -d)
-
-    run curl -fsSL -o "$tmp/keyring.gpg" https://cli.github.com/packages/githubcli-archive-keyring.gpg
-    echo "deb [arch=$(dpkg --print-architecture) signed-by=$keyring] https://cli.github.com/packages stable main" \
-        > "$tmp/github-cli.list"
-    as_root install -D -m 644 "$tmp/keyring.gpg" "$keyring"
-    as_root install -m 644 "$tmp/github-cli.list" /etc/apt/sources.list.d/github-cli.list
-    rm -rf "$tmp"
-
-    # The package lists were already fetched this run, before the new repo.
-    unset SETUP_APT_UPDATED
-    package_install gh
-    unset keyring tmp
+if [ "$OS" = debian ]; then
+    warn "gh, pnpm and zig are not packaged for Debian and were not installed."
 fi
-

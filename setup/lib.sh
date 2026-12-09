@@ -78,7 +78,7 @@ fi
 # Run `apt-get update` at most once per setup run (child scripts inherit it).
 apt_update() {
     if [ -z "${SETUP_APT_UPDATED:-}" ]; then
-        as_root apt-get update -qq
+        as_root apt-get update -q
         export SETUP_APT_UPDATED=1
     fi
 }
@@ -149,7 +149,7 @@ package_install() {
                 ;;
             debian)
                 apt_update
-                as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${packages[@]}"
+                as_root env DEBIAN_FRONTEND=noninteractive apt-get install -q -y "${packages[@]}"
                 ;;
             freebsd)
                 # ASSUME_ALWAYS_YES: on a fresh system, pkg bootstraps itself
