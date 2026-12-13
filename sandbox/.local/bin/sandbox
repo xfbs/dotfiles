@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# sandbox: run a command (e.g. a coding agent) inside a bubblewrap sandbox.
+#
+#     sandbox claude
+#     sandbox --rw ~/.cargo opencode
+#
+# What the command gets:
+#
+# - read-only: the whole filesystem, including the home folder
+# - read-write: the current folder, the agent state folders listed below, and
+#   any path given with --rw
+# - a private, empty /tmp (the real one holds the tmux socket, which would
+#   let it type into any pane outside the sandbox)
+# - network access
+# - no root: bubblewrap sets no_new_privs, so setuid sudo can't gain root
+#
+# Hidden from it: /run (D-Bus, podman, libvirt and per-user sockets, except
+# DNS), and the ssh agent socket.
+
+set -euo pipefail
+
+die() { printf 'sandbox: %s\n' "$*" >&2; exit 1; }
+usage() {
+    printf 'usage: sandbox [--rw PATH]... COMMAND [ARGS...]\n' >&2
+    exit 2
+}
+
+command -v bwrap >/dev/null 2>&1 || die "bwrap not found: install bubblewrap"
+
+# Agent state, which agents need to write to keep logins, settings and
+# sessions. Missing paths are skipped.
+rw_paths=(
+    # claude code
+    "$HOME/.claude"
+    "$HOME/.claude.json"
+    # opencode
+    "$HOME/.config/opencode"
+    "$HOME/.local/share/opencode"
+    "$HOME/.local/state/opencode"
+    "$HOME/.cache/opencode"
+)
+
+while [ $# -gt 0 ]; do
+    case "$1" in
+        --rw)
+            [ $# -ge 2 ] || usage
+            [ -e "$2" ] || die "no such path: $2"
+            rw_paths+=("$(realpath "$2")")
+            shift 2
+            ;;
+        --) shift; break ;;
+        -h|--help) usage ;;
+        -*) die "unknown option: $1" ;;
+        *) break ;;
+    esac
+done
+[ $# -gt 0 ] || usage
+
+cwd=$(pwd -P)
+[ "$cwd" != "$HOME" ] && [ "$cwd" != / ] \
+    || die "refusing to make $cwd writable: cd into a project first"
+
+args=(
+    --ro-bind / /
+    --dev /dev
+    --proc /proc
+    --tmpfs /tmp
+    --tmpfs /run
+    --ro-bind-try /run/systemd/resolve /run/systemd/resolve
+    --unshare-all
+    --share-net
+    --die-with-parent
+    --unsetenv SSH_AUTH_SOCK
+    --unsetenv DBUS_SESSION_BUS_ADDRESS
+    --unsetenv XDG_RUNTIME_DIR
+#    --unsetenv TMUX
+#    --unsetenv TMUX_PANE
+    --unsetenv DISPLAY
+    --unsetenv WAYLAND_DISPLAY
+    --setenv SANDBOX 1
+)
+
+# Without --new-session, a process can push keystrokes into the terminal with
+# the TIOCSTI ioctl, unless the kernel disables that. --new-session costs job
+# control (Ctrl-Z), so only use it when needed.
+if [ "$(cat /proc/sys/dev/tty/legacy_tiocsti 2>/dev/null || echo 1)" != 0 ]; then
+    args+=(--new-session)
+fi
+
+# A read-only mount doesn't stop connecting to a socket, so hide the folder
+# of the ssh agent socket. Under /tmp and /run it is already hidden.
+if [ -n "${SSH_AUTH_SOCK:-}" ]; then
+    agent_dir=$(dirname "$SSH_AUTH_SOCK")
+    case "$agent_dir" in
+        /tmp|/tmp/*|/run|/run/*) ;;
+        "$HOME"|/) die "can't hide the ssh agent socket in $agent_dir" ;;
+        *) [ -d "$agent_dir" ] && args+=(--tmpfs "$agent_dir") ;;
+    esac
+fi
+
+for path in ${rw_paths[@]+"${rw_paths[@]}"}; do
+    args+=(--bind-try "$path" "$path")
+done
+args+=(--bind "$cwd" "$cwd" --chdir "$cwd")
+
+exec bwrap "${args[@]}" -- "$@"
