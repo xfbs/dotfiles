@@ -1,4 +1,4 @@
-# ~/.profile
+# Login profile
 #
 # Login environment. Read by sh-compatible login shells, and by bash through
 # ~/.bash_profile. Keep this POSIX sh and limited to environment variables.
@@ -59,6 +59,12 @@ export PATH
 # Cache Rust builds with sccache, if installed.
 if command -v sccache >/dev/null 2>&1; then
     export RUSTC_WRAPPER=sccache
+    # Listen on a socket in the runtime folder instead of a TCP port on
+    # localhost. The sandbox hides that folder, so code in it can't reach the
+    # server (which runs proc macros, outside the sandbox).
+    if [ -n "${XDG_RUNTIME_DIR:-}" ]; then
+        export SCCACHE_SERVER_UDS="$XDG_RUNTIME_DIR/sccache.sock"
+    fi
 fi
 
 # Go: keep GOPATH out of the home folder.

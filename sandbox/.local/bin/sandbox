@@ -7,15 +7,16 @@
 # What the command gets:
 #
 # - read-only: the whole filesystem, including the home folder
-# - read-write: the current folder, the agent state folders listed below, and
-#   any path given with --rw
+# - read-write: the current folder, the state of the agent it runs (see
+#   agents below), and any path given with --rw
 # - a private, empty /tmp (the real one holds the tmux socket, which would
 #   let it type into any pane outside the sandbox)
 # - network access
 # - no root: bubblewrap sets no_new_privs, so setuid sudo can't gain root
 #
 # Hidden from it: /run (D-Bus, podman, libvirt and per-user sockets, except
-# DNS), and the ssh agent socket.
+# DNS), the ssh agent socket, cargo credentials, and the state of the other
+# agents (which holds their logins).
 
 set -euo pipefail
 
@@ -28,16 +29,40 @@ usage() {
 command -v bwrap >/dev/null 2>&1 || die "bwrap not found: install bubblewrap"
 
 # Agent state, which agents need to write to keep logins, settings and
-# sessions. Missing paths are skipped.
-rw_paths=(
-    # claude code
-    "$HOME/.claude"
+# sessions. Every agent's state is hidden, and only the agent being run gets
+# its own back (see the case below). Missing paths are skipped.
+
+# ~/.claude.json only exists without CLAUDE_CONFIG_DIR.
+claude_paths=(
+    "${CLAUDE_CONFIG_DIR:-$HOME/.claude}"
     "$HOME/.claude.json"
-    # opencode
+)
+opencode_paths=(
     "$HOME/.config/opencode"
     "$HOME/.local/share/opencode"
     "$HOME/.local/state/opencode"
     "$HOME/.cache/opencode"
+)
+
+# Writable paths: those given with --rw, and the state of the agent being
+# run (added below).
+rw_paths=()
+
+# Config folders the command may write to, but whose changes are thrown away
+# on exit. A writable config that runs outside the sandbox later (aliases,
+# editor commands) would be a way out.
+overlay_paths=(
+    "$HOME/.config/glab-cli"
+)
+
+# Credentials the command must not read: publishing is up to me, and ssh and
+# gpg keys stay outside (they also list hosts and contacts).
+cargo_home=${CARGO_HOME:-$HOME/.cargo}
+hidden_paths=(
+    "$cargo_home/credentials.toml"
+    "$cargo_home/credentials"
+    "$HOME/.ssh"
+    "$HOME/.gnupg"
 )
 
 while [ $# -gt 0 ]; do
@@ -73,12 +98,23 @@ args=(
     --unsetenv SSH_AUTH_SOCK
     --unsetenv DBUS_SESSION_BUS_ADDRESS
     --unsetenv XDG_RUNTIME_DIR
-#    --unsetenv TMUX
-#    --unsetenv TMUX_PANE
     --unsetenv DISPLAY
     --unsetenv WAYLAND_DISPLAY
+    --unsetenv CARGO_REGISTRY_TOKEN
     --setenv SANDBOX 1
+    # No sccache: a server is shared by every build, but only sees the files
+    # of the sandbox that started it. An empty wrapper also overrides the one
+    # in ~/.cargo/config.toml.
+    --setenv RUSTC_WRAPPER ""
+    --unsetenv SCCACHE_SERVER_UDS
 )
+
+# Tokens for named cargo registries: CARGO_REGISTRIES_<NAME>_TOKEN.
+for name in $(compgen -e); do
+    case "$name" in
+        CARGO_REGISTRIES_*_TOKEN) args+=(--unsetenv "$name") ;;
+    esac
+done
 
 # Without --new-session, a process can push keystrokes into the terminal with
 # the TIOCSTI ioctl, unless the kernel disables that. --new-session costs job
@@ -86,6 +122,19 @@ args=(
 if [ "$(cat /proc/sys/dev/tty/legacy_tiocsti 2>/dev/null || echo 1)" != 0 ]; then
     args+=(--new-session)
 fi
+
+# hide PATH: make PATH look empty, an empty folder or an empty file.
+# Missing paths are left alone.
+hide() {
+    if [ -d "$1" ]; then
+        args+=(--tmpfs "$1")
+    elif [ -e "$1" ]; then
+        # Not a bind of /dev/null: binds are nodev, so reading that fails
+        # with "Permission denied".
+        exec {fd}</dev/null
+        args+=(--ro-bind-data "$fd" "$1")
+    fi
+}
 
 # A read-only mount doesn't stop connecting to a socket, so hide the folder
 # of the ssh agent socket. Under /tmp and /run it is already hidden.
@@ -98,9 +147,32 @@ if [ -n "${SSH_AUTH_SOCK:-}" ]; then
     esac
 fi
 
+# Hide every agent's state. The binds below mount it back on top, for the
+# agent being run and for --rw.
+for path in "${claude_paths[@]}" "${opencode_paths[@]}"; do
+    hide "$path"
+done
+
+case "$1" in
+    claude)
+        rw_paths+=("${claude_paths[@]}") ;;
+    opencode)
+        rw_paths+=("${opencode_paths[@]}") ;;
+esac
+
 for path in ${rw_paths[@]+"${rw_paths[@]}"}; do
     args+=(--bind-try "$path" "$path")
 done
 args+=(--bind "$cwd" "$cwd" --chdir "$cwd")
+
+for path in "${overlay_paths[@]}"; do
+    [ -d "$path" ] && args+=(--overlay-src "$path" --tmp-overlay "$path")
+done
+
+# Last, so they also cover files in the writable paths above. Missing files
+# are left alone: there's nothing to read, and creating one needs the token.
+for path in "${hidden_paths[@]}"; do
+    hide "$path"
+done
 
 exec bwrap "${args[@]}" -- "$@"

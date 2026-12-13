@@ -16,6 +16,7 @@ Currently, this repo contains dotfiles for the following tools:
 - [tmux] terminal multiplexer
 - [vim] editor
 - [android] command-line tool configuration (disables metrics)
+- `sandbox`: runs coding agents inside [bubblewrap] (Linux only)
 
 I use the [brush] shell as my main shell, which is compatible with bash.
 
@@ -93,6 +94,7 @@ Activate the configs with `stow`:
     stow alacritty
     stow zed
     stow helix
+    stow sandbox
 
 The tool installation scripts don't stow these configs. The one exception is
 the Android setup script, which stows the `android` config before it first runs
@@ -166,6 +168,21 @@ either. These files live in the home folder, since bash doesn't read XDG paths.
   Untracked per-machine additions go in `~/.bashrc.d/`.
 - `.bash_profile`: loads both, for login shells.
 
+### sandbox
+
+A script in the local binary path that runs a command, usually a coding agent,
+inside a [bubblewrap] sandbox. Linux only. The base setup script installs
+bubblewrap.
+
+    cd ~/Projects/foo
+    sandbox claude
+    sandbox --rw ~/.cargo opencode
+
+It is setup to mount the root filesystem as read-only, only mounts the current
+working directory as read-write, along with a private temp folder. It hides
+some sensitive config files. It has network access, but no access to sudo, the
+SSH agent, tmux or D-Bus. For more details, read the script itself.
+
 ## Workflow
 
 I tend to work on macOS or on Linux. I usually work on a laptop (either a
@@ -219,3 +236,4 @@ Licensed as [MIT](LICENSE.md).
 [srcery]: https://srcery.sh/
 [CommitMono]: https://commitmono.com/
 [Tailscale]: https://tailscale.com/
+[bubblewrap]: https://github.com/containers/bubblewrap
