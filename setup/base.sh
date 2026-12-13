@@ -38,6 +38,7 @@ packages=(
     tailscale,debian=-  # not packaged for Debian
 
     # utilities
+    bubblewrap,freebsd=-,brew=-  # Linux only, for the sandbox command
     stow
     tree
 
@@ -50,10 +51,15 @@ packages=(
 
 package_install "${packages[@]}"
 
-# Debian installs fd as `fdfind` (an older package took the name). Link it
-# as `fd` in ~/.local/bin, which ~/.profile puts on PATH.
-# Checks the file too: ~/.local/bin may not be on PATH yet (e.g. as root, or
-# before .profile is stowed), and then `have fd` misses an existing link.
+# Create the local binaries folder before anything is stowed into it, otherwise
+# stow links the whole folder into the dotfiles repo.
+if installing && [ ! -d "$HOME/.local/bin" ]; then
+    log "creating ~/.local/bin"
+    run mkdir -p "$HOME/.local/bin"
+fi
+
+# Debian installs fd as fdfind (an older package took the name). Link it
+# as fd in the local binaries folder.
 fd_link="$HOME/.local/bin/fd"
 if removing && [ "$OS" = debian ] && [ -L "$fd_link" ]; then
     log "removing the fd link"
@@ -62,7 +68,6 @@ fi
 if installing && [ "$OS" = debian ] && ! have fd && have fdfind \
     && [ ! -e "$fd_link" ] && [ ! -L "$fd_link" ]; then
     log "linking fdfind as fd"
-    run mkdir -p "$HOME/.local/bin"
     run ln -s "$(command -v fdfind)" "$fd_link"
 fi
 unset fd_link
