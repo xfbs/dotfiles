@@ -35,7 +35,6 @@ packages=(
     curl,brew=-
     magic-wormhole.rs,fedora=cargo:magic-wormhole-cli,debian=cargo:magic-wormhole-cli,freebsd=cargo:magic-wormhole-cli
     openssh,fedora=openssh-clients,debian=openssh-client,freebsd=-
-    tailscale,debian=-  # not packaged for Debian
 
     # utilities
     bubblewrap,freebsd=-,brew=-  # Linux only, for the sandbox command
@@ -71,7 +70,3 @@ if installing && [ "$OS" = debian ] && ! have fd && have fdfind \
     run ln -s "$(command -v fdfind)" "$fd_link"
 fi
 unset fd_link
-
-if installing && [ "$OS" = debian ]; then
-    warn "tailscale is not packaged for Debian and was not installed."
-fi

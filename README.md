@@ -70,6 +70,7 @@ The scripts:
 
 - **brew**: Homebrew, on macOS
 - **base**: everyday command-line tools (git, tmux, ripgrep, etc)
+- **tailscale**: Tailscale, from its own repository on Fedora and Debian
 - **writing**: mdbook, typst, zola
 - **devel**: compilers, build systems, debuggers, languages, libraries
 - **nix**: Nix, through the Determinate Systems installer

@@ -20,7 +20,7 @@
 # Every script, in the order they run: brew first, because on macOS the
 # others install packages with it. Then rust, because other scripts
 # build tools with cargo, and android and embedded need Rust.
-order=(brew rust base devel nix lean writing gtk embedded android ollama claude)
+order=(brew rust base tailscale devel nix lean writing gtk embedded android ollama claude)
 
 usage() {
     printf 'usage: bash setup.sh [-n|--dry-run] [--update|--remove] all | SCRIPT...\n' >&2
