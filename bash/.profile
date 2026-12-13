@@ -66,6 +66,9 @@ export GOPATH="$HOME/.local/share/go"
 export GOMODCACHE="$HOME/.cache/go/mod"
 export GOBIN="$HOME/.local/bin"
 
+# Claude: keep claude config under XGD_CONFIG
+export CLAUDE_CONFIG_DIR="$HOME/.config/claude"
+
 # Set vim as the default editor.
 export EDITOR=vim
 export VISUAL=vim
