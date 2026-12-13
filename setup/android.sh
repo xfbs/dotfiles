@@ -51,14 +51,10 @@ if [ -f "$HOME/.cargo/env" ]; then
 fi
 have rustup || die "rustup is not installed: run setup.sh rust first"
 
-# A JDK, for Gradle and the Java-based SDK tools (avdmanager, lint). On macOS,
-# Android Studio brings its own.
-package_install java-25-openjdk-devel,debian=default-jdk-headless,brew=-
-studio_jdk="/Applications/Android Studio.app/Contents/jbr/Contents/Home"
-if [ "$OS" = macos ] && [ -z "${JAVA_HOME:-}" ] && [ -d "$studio_jdk" ]; then
-    export JAVA_HOME="$studio_jdk"
-fi
-unset studio_jdk
+# A JDK, for Gradle and the Java-based SDK tools (avdmanager, lint). Java 21:
+# Gradle 8.5 and newer runs on it, so older projects' wrappers still work (Java
+# 25 needs Gradle 9.1), and it matches the JBR that Android Studio ships.
+package_install java-21-openjdk-devel,debian=openjdk-21-jdk-headless,brew=temurin@21
 
 # Rust
 targets=(

@@ -49,6 +49,11 @@ if [ -n "${ANDROID_HOME:-}" ]; then
     export PATH
 fi
 
+# Java: on macOS, use Temurin 21 (see setup/android.sh), if installed.
+if [ -d /Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home ]; then
+    export JAVA_HOME=/Library/Java/JavaVirtualMachines/temurin-21.jdk/Contents/Home
+fi
+
 # User binaries in ~/.local/bin
 case ":$PATH:" in
     *":$HOME/.local/bin:"*) ;;
