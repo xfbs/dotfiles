@@ -1,0 +1,26 @@
+#!/usr/bin/env bash
+# Run a command with a memory limit.
+#
+# Defaults to 4GB memory and 0 swap. Override with MEMLIMIT and SWAPLIMIT
+# envirvonment variables.
+#
+# Inside the sandbox there is no systemd user manager to talk to, so the limit
+# is an rlimit on address space instead. That counts virtual memory, not
+# resident memory, and can't limit swap, which is fine for cargo builds and
+# tests but too strict for JITs that reserve large mappings.
+
+set -euo pipefail
+
+if [ -n "${SANDBOX:-}" ]; then
+    bytes=$(numfmt --from=iec "${MEMLIMIT:-4G}")
+    ulimit -v $((bytes / 1024))
+    exec "$@"
+fi
+
+exec systemd-run \
+  --user \
+  --scope \
+  -q \
+  -p "MemoryMax=${MEMLIMIT:-4G}" \
+  -p "MemorySwapMax=${SWAPLIMIT:-0}" \
+  "$@"
