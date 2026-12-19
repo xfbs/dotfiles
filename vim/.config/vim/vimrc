@@ -61,8 +61,8 @@ call mkdir(expand('~/.local/state/vim'), 'p')
 set viminfofile=~/.local/state/vim/viminfo
 
 " Experiment: try mouse mode in vim.
-set mouse=a
-noremap <ScrollWheelUp> k
-noremap <ScrollWheelDown> j
-inoremap <ScrollWheelUp> <Up>
-inoremap <ScrollWheelDown> <Down>
+"set mouse=a
+"noremap <ScrollWheelUp> k
+"noremap <ScrollWheelDown> j
+"inoremap <ScrollWheelUp> <Up>
+"inoremap <ScrollWheelDown> <Down>
