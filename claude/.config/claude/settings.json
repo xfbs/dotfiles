@@ -7,7 +7,7 @@
   "model": "opus",
   "statusLine": {
     "type": "command",
-    "command": "bash ~/.claude/statusline-command.sh"
+    "command": "bash ~/.config/claude/statusline.sh"
   },
   "theme": "auto",
   "preferredNotifChannel": "terminal_bell"
