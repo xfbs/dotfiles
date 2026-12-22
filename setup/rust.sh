@@ -112,6 +112,7 @@ tools=(
     cargo-nextest
     cargo-semver-checks
     cargo-zigbuild
+    cargo-xwin
     flamegraph
     taplo-cli
     trunk
