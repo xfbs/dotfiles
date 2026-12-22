@@ -9,8 +9,8 @@
 # - read-only: the whole filesystem, including the home folder
 # - read-write: the current folder, the state of the agent it runs (see
 #   agents below), and any path given with --rw
-# - a private, empty /tmp (the real one holds the tmux socket, which would
-#   let it type into any pane outside the sandbox)
+# - a private, empty /tmp of at most 2 GiB (the real one holds the tmux
+#   socket, which would let it type into any pane outside the sandbox)
 # - network access
 # - no root: bubblewrap sets no_new_privs, so setuid sudo can't gain root
 #
@@ -53,6 +53,9 @@ rw_paths=()
 # editor commands) would be a way out.
 overlay_paths=(
     "$HOME/.config/glab-cli"
+    # Says what nix runs, so a changed cache would be a way out too. Builds go
+    # through the nix daemon, whose socket is reachable.
+    "$HOME/.cache/nix"
 )
 
 # Credentials the command must not read: publishing is up to me, and ssh and
@@ -89,7 +92,8 @@ args=(
     --ro-bind / /
     --dev /dev
     --proc /proc
-    --tmpfs /tmp
+    # In memory, so capped. --size only applies to the next --tmpfs.
+    --size $((1 * 1024 * 1024 * 1024)) --tmpfs /tmp
     --tmpfs /run
     --ro-bind-try /run/systemd/resolve /run/systemd/resolve
     --unshare-all
