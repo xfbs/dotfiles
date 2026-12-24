@@ -108,11 +108,12 @@ tools=(
     cargo-insta
     cargo-leptos
     cargo-llvm-cov
+    cargo-minimal-versions
     cargo-msrv
     cargo-nextest
     cargo-semver-checks
-    cargo-zigbuild
     cargo-xwin
+    cargo-zigbuild
     flamegraph
     taplo-cli
     trunk

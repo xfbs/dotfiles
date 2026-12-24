@@ -93,7 +93,7 @@ args=(
     --dev /dev
     --proc /proc
     # In memory, so capped. --size only applies to the next --tmpfs.
-    --size $((1 * 1024 * 1024 * 1024)) --tmpfs /tmp
+    --size $((2 * 1024 * 1024 * 1024)) --tmpfs /tmp
     --tmpfs /run
     --ro-bind-try /run/systemd/resolve /run/systemd/resolve
     --unshare-all
