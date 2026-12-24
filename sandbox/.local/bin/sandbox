@@ -56,6 +56,8 @@ overlay_paths=(
     # Says what nix runs, so a changed cache would be a way out too. Builds go
     # through the nix daemon, whose socket is reachable.
     "$HOME/.cache/nix"
+    # cargo-deny locks and updates its advisories here.
+    "${CARGO_HOME:-$HOME/.cargo}/advisory-dbs"
 )
 
 # Credentials the command must not read: publishing is up to me, and ssh and
