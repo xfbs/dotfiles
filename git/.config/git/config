@@ -3,6 +3,7 @@
 # sets up some defaults (name, email, the signing key I use, lfs). settings can
 # be overridden by placing them into a config.local file next to this, which is
 # gitignored by the dotfiles repo.
+
 [user]
 	name = Patrick Elsen
 	email = pelsen@xfbs.net
@@ -22,3 +23,8 @@
 	required = true
 [include]
   path = ~/.config/git/config.local
+
+# when you create a worktree, and a branch with that name exists on the remote,
+# check out that branch instead of creating a new one.
+[worktree]
+  guessRemote = true

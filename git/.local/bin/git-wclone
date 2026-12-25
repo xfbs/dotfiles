@@ -1,0 +1,56 @@
+#!/usr/bin/env bash
+# git-wclone: clone a repository into a worktree layout.
+#
+#     git wclone https://example.com/abc/def
+#     git wclone https://example.com/abc/def name
+#
+# Creates a folder with a bare repository in .git and a worktree for the
+# default branch next to it:
+#
+#     def/.git
+#     def/main
+#
+# This does a regular clone without a checkout and then marks it as bare,
+# rather than using clone --bare. That way remote-tracking branches and
+# upstreams are set up as usual, and only the default branch gets a local
+# branch.
+
+set -euo pipefail
+
+die() { printf 'git-wclone: %s\n' "$*" >&2; exit 1; }
+usage() { printf 'usage: git wclone URL [NAME]\n'; }
+
+case "${1:-}" in
+    -h|--help) usage; exit 0 ;;
+    -*) usage >&2; exit 2 ;;
+esac
+[ $# -eq 1 ] || [ $# -eq 2 ] || { usage >&2; exit 2; }
+
+url=$1
+name=${2:-}
+
+# derive the name from the last part of the url, which can be separated by a
+# colon for scp-style urls (host:repo.git).
+if [ -z "$name" ]; then
+    name=${url%"${url##*[!/]}"}
+    name=${name%.git}
+    name=${name%/}
+    name=${name##*[/:]}
+fi
+case "$name" in
+    ''|.|..) die "can't derive a name from '$url', pass one explicitly" ;;
+esac
+
+git clone --no-checkout -- "$url" "$name"
+git -C "$name" config core.bare true
+
+# clone points HEAD at the default branch of the remote.
+branch=$(git -C "$name" symbolic-ref --quiet --short HEAD) ||
+    die "remote has no default branch, add a worktree in '$name' manually"
+
+if git -C "$name" show-ref --verify --quiet "refs/heads/$branch"; then
+    git -C "$name" worktree add "$branch" "$branch"
+else
+    # empty repository, there is no commit to check out yet.
+    git -C "$name" worktree add --orphan -b "$branch" "$branch"
+fi
