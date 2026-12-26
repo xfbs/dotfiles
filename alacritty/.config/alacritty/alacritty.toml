@@ -6,11 +6,14 @@ import = [
 
 [window]
 # bit of padding looks nicer
-padding.x = 3
-padding.y = 3
+padding = { x = 3, y = 3 }
 dynamic_padding = true
 # dark decoration looks better
 decorations_theme_variant = "Dark"
+
+# background
+opacity = 0.7
+blur = true
 
 # visual bell with yellow color (color taken from srcery colorscheme)
 [bell]
