@@ -66,3 +66,12 @@ projects, prefer storing temporary things in `target/tmp`, because when I run
 
 I don't have access to your scratchpad if the sandbox is active, because it
 gives you a private `/tmp` directory. 
+
+## cargo-smartest
+
+I am currently working on cargo-smartest, a test runner that tries to run tests
+very quickly. It uses some smart scheduling to make good use or parallelism,
+and tracks which crates' tests need to be rerun. Where possible, use it by
+running `cargo smartest` instead of `cargo test` or `cargo nextest run`. If you
+encounter any issues, or it runs more tests than you expected, feel free to
+file an issue in Linear in the smartest project.
