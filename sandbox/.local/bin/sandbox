@@ -8,7 +8,8 @@
 #
 # - read-only: the whole filesystem, including the home folder
 # - read-write: the current folder, the state of the agent it runs (see
-#   agents below), and any path given with --rw
+#   agents below), and any path given with --rw. In a git worktree, also the
+#   git folder of the main repository
 # - a private, empty /tmp of at most 2 GiB (the real one holds the tmux
 #   socket, which would let it type into any pane outside the sandbox)
 # - network access
@@ -167,6 +168,29 @@ case "$1" in
     opencode)
         rw_paths+=("${opencode_paths[@]}") ;;
 esac
+
+# worktree_git_dir: if the current folder is the root of a git worktree, print
+# the git folder of the main repository.
+#
+# The command can write to the .git file, so it could point it at any other
+# repository to get access to that on the next run. Only trust it if the
+# repository links back to this worktree.
+worktree_git_dir() {
+    local git_dir link
+    [ -f "$cwd/.git" ] || return 0
+    git_dir=$(sed -n 's/^gitdir: //p' "$cwd/.git")
+    # Both links can be relative to the folder they are in.
+    git_dir=$(cd "$cwd" && realpath -e -- "$git_dir" 2>/dev/null) || return 0
+    # Submodules also have a .git file, but aren't in a worktrees folder.
+    [ "$(basename "$(dirname "$git_dir")")" = worktrees ] || return 0
+    [ -f "$git_dir/gitdir" ] || return 0
+    link=$(cd "$git_dir" && realpath -e -- "$(cat gitdir)" 2>/dev/null) || return 0
+    [ "$link" = "$cwd/.git" ] || return 0
+    dirname "$(dirname "$git_dir")"
+}
+
+git_dir=$(worktree_git_dir)
+[ -z "$git_dir" ] || rw_paths+=("$git_dir")
 
 for path in ${rw_paths[@]+"${rw_paths[@]}"}; do
     args+=(--bind-try "$path" "$path")
